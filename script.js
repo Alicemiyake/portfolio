@@ -2,8 +2,7 @@
    PROJECTS
 ========================================================= */
 
-const projects =
-    document.querySelectorAll(".project");
+const projects = document.querySelectorAll(".project");
 
 
 /* =========================================================
@@ -11,20 +10,16 @@ const projects =
 ========================================================= */
 
 projects.forEach(project => {
-
     project.parallaxY = 0;
 
     /*
-    Per i progetti con:
-    data-mobile-local="true"
-
-    il parallasse mobile parte solamente
-    quando il progetto entra nel viewport.
+    Per i progetti con data-mobile-local="true",
+    il parallasse mobile parte quando il progetto
+    entra nel viewport.
     */
 
     project.mobileParallaxStarted = false;
     project.mobileStartScroll = 0;
-
 });
 
 
@@ -33,21 +28,13 @@ projects.forEach(project => {
 ========================================================= */
 
 function animateParallax() {
-
-    const viewportCenter =
-        window.innerHeight / 2;
-
-    const mobile =
-        window.innerWidth <= 700;
-
+    const viewportCenter = window.innerHeight / 2;
+    const mobile = window.innerWidth <= 700;
 
     projects.forEach(project => {
-
-        const motion =
-            project.querySelector(".project-motion");
+        const motion = project.querySelector(".project-motion");
 
         if (!motion) return;
-
 
         /*
         Se il progetto è aperto,
@@ -58,872 +45,491 @@ function animateParallax() {
             document.body.classList.contains("project-detail-open") &&
             project.classList.contains("is-open")
         ) {
-
-            motion.style.transform =
-                "translate3d(0, 0, 0)";
-
+            motion.style.transform = "translate3d(0, 0, 0)";
             return;
         }
-
-
-        /* -------------------------------------------------
-           SPEED
-        ------------------------------------------------- */
 
         const speed =
             mobile && project.dataset.mobileSpeed
                 ? parseFloat(project.dataset.mobileSpeed)
                 : parseFloat(project.dataset.speed) || 0.30;
 
-
-        /* -------------------------------------------------
-           LAG
-        ------------------------------------------------- */
-
         const lag =
             mobile && project.dataset.mobileLag
                 ? parseFloat(project.dataset.mobileLag)
                 : parseFloat(project.dataset.lag) || 0.12;
-
-
-        /* -------------------------------------------------
-           MAX MOVEMENT
-        ------------------------------------------------- */
 
         const max =
             mobile && project.dataset.mobileMax
                 ? parseFloat(project.dataset.mobileMax)
                 : parseFloat(project.dataset.max) || 0.12;
 
-
-        const rect =
-            project.getBoundingClientRect();
-
-
-        const projectCenter =
-            rect.top + rect.height / 2;
-
-
-        const distance =
-            viewportCenter - projectCenter;
-
-
-        const maxMovement =
-            window.innerWidth * max;
-
+        const rect = project.getBoundingClientRect();
+        const projectCenter = rect.top + rect.height / 2;
+        const distance = viewportCenter - projectCenter;
+        const maxMovement = window.innerWidth * max;
 
         let targetY = 0;
 
-
-        /* =================================================
-           LOCAL MOBILE PARALLAX
-        ================================================= */
+        /*
+        PARALLASSE MOBILE LOCALE
+        */
 
         const localMobileParallax =
             mobile &&
             project.dataset.mobileLocal === "true";
 
-
         if (localMobileParallax) {
-
-            /*
-            Parte quando il progetto raggiunge
-            circa il 70% del viewport.
-            */
-
             const projectIsEntering =
                 rect.top < window.innerHeight * 0.70 &&
                 rect.bottom > 0;
-
 
             if (
                 !project.mobileParallaxStarted &&
                 projectIsEntering
             ) {
-
                 project.mobileParallaxStarted = true;
-
-                project.mobileStartScroll =
-                    window.scrollY;
-
+                project.mobileStartScroll = window.scrollY;
                 project.parallaxY = 0;
-
             }
-
 
             if (!project.mobileParallaxStarted) {
-
                 targetY = 0;
-
-            }
-
-            else {
-
+            } else {
                 const localScroll =
-                    window.scrollY -
-                    project.mobileStartScroll;
+                    window.scrollY - project.mobileStartScroll;
 
-
-                targetY =
-                    localScroll * speed;
-
+                targetY = localScroll * speed;
             }
+        } else {
+            /*
+            PARALLASSE NORMALE
+            */
 
+            targetY = distance * speed;
         }
 
+        /*
+        LIMITE DEL MOVIMENTO
+        */
 
-        /* =================================================
-           NORMAL PARALLAX
-        ================================================= */
+        targetY = Math.max(
+            -maxMovement,
+            Math.min(maxMovement, targetY)
+        );
 
-        else {
-
-            targetY =
-                distance * speed;
-
-        }
-
-
-        /* -------------------------------------------------
-           LIMIT
-        ------------------------------------------------- */
-
-        targetY =
-            Math.max(
-                -maxMovement,
-                Math.min(
-                    maxMovement,
-                    targetY
-                )
-            );
-
-
-        /* -------------------------------------------------
-           ELASTICITY / INERTIA
-        ------------------------------------------------- */
+        /*
+        ELASTICITÀ / INERZIA
+        */
 
         project.parallaxY +=
             (targetY - project.parallaxY) * lag;
 
-
-        /* -------------------------------------------------
-           APPLY
-        ------------------------------------------------- */
+        /*
+        APPLICAZIONE DEL MOVIMENTO
+        */
 
         motion.style.transform =
-            `translate3d(
-                0,
-                ${project.parallaxY}px,
-                0
-            )`;
-
+            `translate3d(0, ${project.parallaxY}px, 0)`;
     });
 
+    requestAnimationFrame(animateParallax);
+}
 
-    requestAnimationFrame(
-        animateParallax
-    );
+/*
+Il ciclo parte soltanto nelle pagine
+che contengono progetti.
+*/
 
+if (projects.length > 0) {
+    animateParallax();
 }
 
 
-animateParallax();
-
-
-
 /* =========================================================
-   HOMEPAGE MEDIA CAROUSEL
-   FOTO + VIDEO
+   PROJECTS — CAROSELLO FOTO + VIDEO
    CAMBIO SECCO
 ========================================================= */
 
-const carousels =
-    document.querySelectorAll(
-        ".project-visual[data-media]"
-    );
-
-
-carousels.forEach(
-    (carousel, carouselIndex) => {
-
-
-        /* -------------------------------------------------
-           READ MEDIA
-        ------------------------------------------------- */
-
-        const mediaFiles =
-            carousel.dataset.media
-                .split("|")
-                .map(file => file.trim())
-                .filter(Boolean);
-
-
-        if (mediaFiles.length === 0) {
-            return;
-        }
-
-
-        /* -------------------------------------------------
-           IMAGE DURATION
-        ------------------------------------------------- */
-
-        const imageDuration =
-            parseInt(
-                carousel.dataset.duration,
-                10
-            ) || 3000;
-
-
-        /* -------------------------------------------------
-           CHECK VIDEO
-        ------------------------------------------------- */
-
-        function isVideo(src) {
-
-            return /\.(mp4|webm|ogg|mov)$/i.test(src);
-
-        }
-
-
-        /* -------------------------------------------------
-           CREATE MEDIA
-        ------------------------------------------------- */
-
-        const mediaElements =
-            mediaFiles.map(
-                (src, index) => {
-
-                    let element;
-
-
-                    /* VIDEO */
-
-                    if (isVideo(src)) {
-
-                        element =
-                            document.createElement("video");
-
-                        element.src = src;
-
-                        element.muted = true;
-                        element.playsInline = true;
-                        element.preload = "auto";
-                        element.loop = false;
-
-                    }
-
-
-                    /* IMAGE */
-
-                    else {
-
-                        element =
-                            document.createElement("img");
-
-                        element.src = src;
-                        element.alt = "";
-
-                    }
-
-
-                    if (index === 0) {
-
-                        element.classList.add(
-                            "is-active"
-                        );
-
-                    }
-
-
-                    carousel.appendChild(
-                        element
-                    );
-
-
-                    return element;
-
-                }
-            );
-
-
-        /* -------------------------------------------------
-           STATE
-        ------------------------------------------------- */
-
-        let currentIndex = 0;
-
-        let imageTimer = null;
-        let startTimer = null;
-
-        let paused = false;
-
-
-        /* -------------------------------------------------
-           CLEAR TIMERS
-        ------------------------------------------------- */
-
-        function clearCarouselTimers() {
-
-            if (imageTimer) {
-
-                clearTimeout(imageTimer);
-
-                imageTimer = null;
-
-            }
-
-
-            if (startTimer) {
-
-                clearTimeout(startTimer);
-
-                startTimer = null;
-
-            }
-
-        }
-
-
-        /* -------------------------------------------------
-           DEACTIVATE ALL
-        ------------------------------------------------- */
-
-        function deactivateAll() {
-
-            mediaElements.forEach(element => {
-
-                element.classList.remove(
-                    "is-active"
-                );
-
-
-                if (element.tagName === "VIDEO") {
-
-                    element.pause();
-
-                    element.onended = null;
-
-
-                    try {
-
-                        element.currentTime = 0;
-
-                    }
-
-                    catch (error) {
-
-                        // Safari può rifiutare currentTime
-                        // se il video non è ancora pronto.
-
-                    }
-
-                }
-
-            });
-
-        }
-
-
-        /* -------------------------------------------------
-           SHOW MEDIA
-        ------------------------------------------------- */
-
-        function showMedia(index) {
-
-            if (paused) return;
-
-
-            clearTimeout(imageTimer);
-
-
-            deactivateAll();
-
-
-            const element =
-                mediaElements[index];
-
-
-            if (!element) return;
-
-
-            element.classList.add(
-                "is-active"
-            );
-
-
-            /* VIDEO */
-
-            if (element.tagName === "VIDEO") {
-
-                try {
-
-                    element.currentTime = 0;
-
-                }
-
-                catch (error) {
-
-                    // ignore
-
-                }
-
-
-                const playPromise =
-                    element.play();
-
-
-                if (playPromise !== undefined) {
-
-                    playPromise.catch(
-                        () => {}
-                    );
-
-                }
-
-
-                element.onended =
-                    nextMedia;
-
-            }
-
-
-            /* IMAGE */
-
-            else {
-
-                imageTimer =
-                    setTimeout(
-                        nextMedia,
-                        imageDuration
-                    );
-
-            }
-
-        }
-
-
-        /* -------------------------------------------------
-           NEXT MEDIA
-        ------------------------------------------------- */
-
-        function nextMedia() {
-
-            if (paused) return;
-
-
-            currentIndex =
-                (currentIndex + 1) %
-                mediaElements.length;
-
-
-            showMedia(
-                currentIndex
-            );
-
-        }
-
-
-        /* -------------------------------------------------
-           PAUSE HOMEPAGE CAROUSEL
-        ------------------------------------------------- */
-
-        function pauseHomepageCarousel() {
-
-            paused = true;
-
-
-            clearCarouselTimers();
-
-
-            mediaElements.forEach(element => {
-
-                if (element.tagName === "VIDEO") {
-
-                    element.pause();
-
-                    element.onended = null;
-
-                }
-
-            });
-
-        }
-
-
-        /* -------------------------------------------------
-           RESUME HOMEPAGE CAROUSEL
-        ------------------------------------------------- */
-
-        function resumeHomepageCarousel() {
-
-            paused = false;
-
-
-            showMedia(
-                currentIndex
-            );
-
-        }
-
-
-        /*
-        Espone questi comandi alla modalità
-        Project Detail.
-        */
-
-        carousel.homeCarousel = {
-
-            pause:
-                pauseHomepageCarousel,
-
-            resume:
-                resumeHomepageCarousel
-
-        };
-
-
-        /* -------------------------------------------------
-           START HOMEPAGE CAROUSEL
-        ------------------------------------------------- */
-
-        const startDelay =
-            carouselIndex * 450;
-
-
-        startTimer =
-            setTimeout(
-                () => {
-
-                    showMedia(0);
-
-                },
-                startDelay
-            );
-
-    }
+const carousels = document.querySelectorAll(
+    ".project-visual[data-media]"
 );
 
+carousels.forEach((carousel, carouselIndex) => {
+    /*
+    LETTURA DEI FILE
+    */
 
+    const mediaFiles = carousel.dataset.media
+        .split("|")
+        .map(file => file.trim())
+        .filter(Boolean);
 
-/* =========================================================
-   HEADER — PARTIAL OVERLAP
-========================================================= */
+    if (mediaFiles.length === 0) {
+        return;
+    }
 
-const headerLinks =
-    document.querySelectorAll(
-        ".header a"
-    );
+    /*
+    DURATA DELLE IMMAGINI
+    */
 
+    const imageDuration =
+        parseInt(carousel.dataset.duration, 10) || 3000;
 
-const projectVisuals =
-    document.querySelectorAll(
-        ".project-visual"
-    );
+    /*
+    RICONOSCIMENTO DEI VIDEO
+    */
 
+    function isVideo(src) {
+        return /\.(mp4|webm|ogg|mov)$/i.test(src);
+    }
 
-const projectTexts =
-    document.querySelectorAll(
-        ".project-info, .project-detail"
-    );
+    /*
+    CREAZIONE DEGLI ELEMENTI
+    */
 
+    const mediaElements = mediaFiles.map((src, index) => {
+        let element;
 
-/* =========================================================
-   PREPARE HEADER OVERLAY
-========================================================= */
+        if (isVideo(src)) {
+            element = document.createElement("video");
 
-headerLinks.forEach(link => {
+            element.src = src;
+            element.muted = true;
+            element.playsInline = true;
+            element.preload = "auto";
+            element.loop = false;
+        } else {
+            element = document.createElement("img");
 
-    link.dataset.originalText =
-        link.textContent.trim();
+            element.src = src;
+            element.alt = "";
+        }
 
+        if (index === 0) {
+            element.classList.add("is-active");
+        }
 
-    link.overlapSlices = [];
+        carousel.appendChild(element);
 
+        return element;
+    });
+
+    /*
+    STATO DEL CAROSELLO
+    */
+
+    let currentIndex = 0;
+    let imageTimer = null;
+    let startTimer = null;
+    let paused = false;
+
+    /*
+    CANCELLA I TIMER
+    */
+
+    function clearCarouselTimers() {
+        if (imageTimer) {
+            clearTimeout(imageTimer);
+            imageTimer = null;
+        }
+
+        if (startTimer) {
+            clearTimeout(startTimer);
+            startTimer = null;
+        }
+    }
+
+    /*
+    DISATTIVA TUTTI GLI ELEMENTI
+    */
+
+    function deactivateAll() {
+        mediaElements.forEach(element => {
+            element.classList.remove("is-active");
+
+            if (element.tagName === "VIDEO") {
+                element.pause();
+                element.onended = null;
+
+                try {
+                    element.currentTime = 0;
+                } catch (error) {
+                    /*
+                    Safari può rifiutare currentTime
+                    se il video non è ancora pronto.
+                    */
+                }
+            }
+        });
+    }
+
+    /*
+    MOSTRA UN ELEMENTO
+    */
+
+    function showMedia(index) {
+        if (paused) return;
+
+        clearTimeout(imageTimer);
+        deactivateAll();
+
+        const element = mediaElements[index];
+
+        if (!element) return;
+
+        element.classList.add("is-active");
+
+        if (element.tagName === "VIDEO") {
+            try {
+                element.currentTime = 0;
+            } catch (error) {
+                // Il video potrebbe non essere ancora pronto.
+            }
+
+            const playPromise = element.play();
+
+            if (playPromise !== undefined) {
+                playPromise.catch(() => {});
+            }
+
+            element.onended = nextMedia;
+        } else {
+            imageTimer = setTimeout(
+                nextMedia,
+                imageDuration
+            );
+        }
+    }
+
+    /*
+    PASSA ALL'ELEMENTO SUCCESSIVO
+    */
+
+    function nextMedia() {
+        if (paused) return;
+
+        currentIndex =
+            (currentIndex + 1) % mediaElements.length;
+
+        showMedia(currentIndex);
+    }
+
+    /*
+    METTE IN PAUSA IL CAROSELLO
+    */
+
+    function pauseHomepageCarousel() {
+        paused = true;
+        clearCarouselTimers();
+
+        mediaElements.forEach(element => {
+            if (element.tagName === "VIDEO") {
+                element.pause();
+                element.onended = null;
+            }
+        });
+    }
+
+    /*
+    RIPRENDE IL CAROSELLO
+    */
+
+    function resumeHomepageCarousel() {
+        paused = false;
+        showMedia(currentIndex);
+    }
+
+    /*
+    Comandi utilizzati dalla modalità
+    dettaglio del progetto.
+    */
+
+    carousel.homeCarousel = {
+        pause: pauseHomepageCarousel,
+        resume: resumeHomepageCarousel
+    };
+
+    /*
+    AVVIO SFALSATO DEI CAROSELLI
+    */
+
+    const startDelay = carouselIndex * 450;
+
+    startTimer = setTimeout(() => {
+        showMedia(0);
+    }, startDelay);
 });
 
 
 /* =========================================================
-   GET REAL TEXT RECTANGLES
+   HEADER — SOVRAPPOSIZIONE PARZIALE
+========================================================= */
+
+const headerLinks = document.querySelectorAll(".header a");
+
+const projectVisuals = document.querySelectorAll(
+    ".project-visual"
+);
+
+const projectTexts = document.querySelectorAll(
+    ".project-info, .project-detail"
+);
+
+
+/* =========================================================
+   PREPARAZIONE DELLE COPIE DELL'HEADER
+========================================================= */
+
+headerLinks.forEach(link => {
+    link.dataset.originalText = link.textContent.trim();
+    link.overlapSlices = [];
+});
+
+
+/* =========================================================
+   RETTANGOLI EFFETTIVI DEL TESTO
 ========================================================= */
 
 function getTextRects(element) {
-
     const rects = [];
 
-
     /*
-    display:none → nessun rettangolo.
+    Gli elementi con display:none
+    non hanno rettangoli visibili.
     */
 
     if (!element.getClientRects().length) {
-
         return rects;
-
     }
 
+    const range = document.createRange();
 
-    const range =
-        document.createRange();
+    range.selectNodeContents(element);
 
-
-    range.selectNodeContents(
-        element
-    );
-
-
-    const clientRects =
-        range.getClientRects();
-
+    const clientRects = range.getClientRects();
 
     for (const rect of clientRects) {
-
-        if (
-            rect.width > 0 &&
-            rect.height > 0
-        ) {
-
-            rects.push(
-                rect
-            );
-
+        if (rect.width > 0 && rect.height > 0) {
+            rects.push(rect);
         }
-
     }
 
-
     return rects;
-
 }
 
 
 /* =========================================================
-   RECTANGLE INTERSECTION
+   INTERSEZIONE TRA RETTANGOLI
 ========================================================= */
 
 function getIntersection(a, b) {
+    const left = Math.max(a.left, b.left);
+    const right = Math.min(a.right, b.right);
+    const top = Math.max(a.top, b.top);
+    const bottom = Math.min(a.bottom, b.bottom);
 
-    const left =
-        Math.max(
-            a.left,
-            b.left
-        );
-
-
-    const right =
-        Math.min(
-            a.right,
-            b.right
-        );
-
-
-    const top =
-        Math.max(
-            a.top,
-            b.top
-        );
-
-
-    const bottom =
-        Math.min(
-            a.bottom,
-            b.bottom
-        );
-
-
-    if (
-        right <= left ||
-        bottom <= top
-    ) {
-
+    if (right <= left || bottom <= top) {
         return null;
-
     }
 
-
     return {
-
         left,
         right,
         top,
         bottom
-
     };
-
 }
 
 
 /* =========================================================
-   CREATE / GET HEADER SLICE
+   CREA / RECUPERA UNA COPIA DEL TESTO HEADER
 ========================================================= */
 
 function getSlice(link, index) {
-
     if (link.overlapSlices[index]) {
-
         return link.overlapSlices[index];
-
     }
 
+    const slice = document.createElement("span");
 
-    const slice =
-        document.createElement("span");
+    slice.className = "header-overlap-slice";
+    slice.textContent = link.dataset.originalText;
 
-
-    slice.className =
-        "header-overlap-slice";
-
-
-    slice.textContent =
-        link.dataset.originalText;
-
-
-    link.appendChild(
-        slice
-    );
-
-
-    link.overlapSlices.push(
-        slice
-    );
-
+    link.appendChild(slice);
+    link.overlapSlices.push(slice);
 
     return slice;
-
 }
 
 
 /* =========================================================
-   UPDATE HEADER OVERLAP
+   AGGIORNA LE SOVRAPPOSIZIONI DELL'HEADER
 ========================================================= */
 
 function updateHeaderOverlap() {
-
     const obstacleRects = [];
 
-
-    /* -------------------------------------------------
-       IMAGES / VIDEOS
-    ------------------------------------------------- */
+    /*
+    IMMAGINI E VIDEO
+    */
 
     projectVisuals.forEach(element => {
+        const rect = element.getBoundingClientRect();
 
-        const rect =
-            element.getBoundingClientRect();
-
-
-        if (
-            rect.width > 0 &&
-            rect.height > 0
-        ) {
-
-            obstacleRects.push(
-                rect
-            );
-
+        if (rect.width > 0 && rect.height > 0) {
+            obstacleRects.push(rect);
         }
-
     });
 
-
-    /* -------------------------------------------------
-       TEXT
-    ------------------------------------------------- */
+    /*
+    TESTI
+    */
 
     projectTexts.forEach(element => {
-
-        const textRects =
-            getTextRects(
-                element
-            );
-
+        const textRects = getTextRects(element);
 
         textRects.forEach(rect => {
-
-            obstacleRects.push(
-                rect
-            );
-
+            obstacleRects.push(rect);
         });
-
     });
 
-
-    /* -------------------------------------------------
-       HEADER
-    ------------------------------------------------- */
+    /*
+    LINK DELL'HEADER
+    */
 
     headerLinks.forEach(link => {
-
-        const linkRect =
-            link.getBoundingClientRect();
-
+        const linkRect = link.getBoundingClientRect();
 
         let sliceIndex = 0;
 
-
         obstacleRects.forEach(obstacle => {
-
-            const intersection =
-                getIntersection(
-                    linkRect,
-                    obstacle
-                );
-
+            const intersection = getIntersection(
+                linkRect,
+                obstacle
+            );
 
             if (!intersection) {
-
                 return;
-
             }
 
+            const slice = getSlice(link, sliceIndex);
 
-            const slice =
-                getSlice(
-                    link,
-                    sliceIndex
-                );
+            slice.style.display = "block";
 
-
-            slice.style.display =
-                "block";
-
-
-            const top =
-                intersection.top -
-                linkRect.top;
-
-
-            const left =
-                intersection.left -
-                linkRect.left;
-
-
-            const right =
-                linkRect.right -
-                intersection.right;
-
-
-            const bottom =
-                linkRect.bottom -
-                intersection.bottom;
-
+            const top = intersection.top - linkRect.top;
+            const left = intersection.left - linkRect.left;
+            const right = linkRect.right - intersection.right;
+            const bottom = linkRect.bottom - intersection.bottom;
 
             slice.style.clipPath =
-                `inset(
-                    ${top}px
-                    ${right}px
-                    ${bottom}px
-                    ${left}px
-                )`;
-
+                `inset(${top}px ${right}px ${bottom}px ${left}px)`;
 
             sliceIndex++;
-
         });
 
-
         /*
-        Nascondiamo le copie non utilizzate.
+        Nasconde le copie non utilizzate.
         */
 
         for (
@@ -931,56 +537,36 @@ function updateHeaderOverlap() {
             i < link.overlapSlices.length;
             i++
         ) {
-
-            link.overlapSlices[i]
-                .style.display = "none";
-
+            link.overlapSlices[i].style.display = "none";
         }
-
     });
 
+    requestAnimationFrame(updateHeaderOverlap);
+}
 
-    requestAnimationFrame(
-        updateHeaderOverlap
-    );
-
+if (headerLinks.length > 0) {
+    updateHeaderOverlap();
 }
 
 
-updateHeaderOverlap();
-
-
-
 /* =========================================================
-   PROJECT DETAIL MODE
+   MODALITÀ DETTAGLIO PROGETTO
 ========================================================= */
 
-const projectInfos =
-    document.querySelectorAll(
-        ".project-info"
-    );
+const projectInfos = document.querySelectorAll(".project-info");
 
-
-const portfolioLogo =
-    document.querySelector(
-        ".header .logo"
-    );
-
+const portfolioLogo = document.querySelector(".header .logo");
 
 let openedProject = null;
-
 let previousScrollPosition = 0;
 
 
-
 /* =========================================================
-   DETAIL CAROUSEL SETTINGS
+   IMPOSTAZIONI CAROSELLO DEL PROGETTO APERTO
 ========================================================= */
 
 /*
-VELOCITÀ DEL CAROSELLO APERTO
-
-pixel al secondo:
+Velocità in pixel al secondo:
 
 80  = lento
 120 = medio
@@ -991,939 +577,618 @@ pixel al secondo:
 
 const detailCarouselSpeed = 180;
 
-
-/*
-Riferimenti all'animazione corrente.
-*/
-
 let detailCarouselAnimation = null;
-
 let detailCarouselTrack = null;
 
 
-
 /* =========================================================
-   START DETAIL AUTO CAROUSEL
+   AVVIA IL CAROSELLO AUTOMATICO DEL PROGETTO APERTO
 ========================================================= */
 
 function startDetailCarousel(track) {
-
     if (!track) return;
 
-
     /*
-    Ferma eventuale precedente
-    carosello detail.
+    Ferma un eventuale carosello precedente.
     */
 
     if (
         detailCarouselAnimation &&
         detailCarouselTrack
     ) {
-
-        stopDetailCarousel(
-            detailCarouselTrack
-        );
-
+        stopDetailCarousel(detailCarouselTrack);
     }
 
-
-    detailCarouselTrack =
-        track;
-
-
-    /* -------------------------------------------------
-       PAUSE HOMEPAGE CAROUSEL
-    ------------------------------------------------- */
-
-    if (track.homeCarousel) {
-
-        track.homeCarousel.pause();
-
-    }
-
-
-    /* -------------------------------------------------
-       REMOVE POSSIBLE OLD STRIP
-    ------------------------------------------------- */
-
-    const previousStrip =
-        track.querySelector(
-            ".detail-carousel-strip"
-        );
-
-
-    if (previousStrip) {
-
-        previousStrip.remove();
-
-    }
-
-
-    /* -------------------------------------------------
-       ORIGINAL MEDIA
-    ------------------------------------------------- */
-
-    const originalMedia =
-        Array.from(
-            track.querySelectorAll(
-                ":scope > img, :scope > video"
-            )
-        );
-
-
-    if (originalMedia.length === 0) {
-
-        return;
-
-    }
-
-
-    /* -------------------------------------------------
-       CREATE STRIP
-    ------------------------------------------------- */
-
-    const strip =
-        document.createElement(
-            "div"
-        );
-
-
-    strip.className =
-        "detail-carousel-strip";
-
+    detailCarouselTrack = track;
 
     /*
-    Sposta gli elementi originali
-    nella striscia.
+    METTE IN PAUSA IL CAROSELLO DELL'ELENCO PROGETTI
+    */
+
+    if (track.homeCarousel) {
+        track.homeCarousel.pause();
+    }
+
+    /*
+    RIMUOVE UN'EVENTUALE VECCHIA STRISCIA
+    */
+
+    const previousStrip = track.querySelector(
+        ".detail-carousel-strip"
+    );
+
+    if (previousStrip) {
+        previousStrip.remove();
+    }
+
+    /*
+    RECUPERA I MEDIA ORIGINALI
+    */
+
+    const originalMedia = Array.from(
+        track.querySelectorAll(":scope > img, :scope > video")
+    );
+
+    if (originalMedia.length === 0) {
+        return;
+    }
+
+    /*
+    CREA LA STRISCIA
+    */
+
+    const strip = document.createElement("div");
+
+    strip.className = "detail-carousel-strip";
+
+    originalMedia.forEach(element => {
+        element.classList.remove("is-active");
+        strip.appendChild(element);
+    });
+
+    track.appendChild(strip);
+
+    /*
+    PREPARA I VIDEO ORIGINALI
     */
 
     originalMedia.forEach(element => {
-
-        /*
-        Nessuna classe is-active necessaria
-        nella modalità aperta.
-        */
-
-        element.classList.remove(
-            "is-active"
-        );
-
-
-        strip.appendChild(
-            element
-        );
-
-    });
-
-
-    track.appendChild(
-        strip
-    );
-
-
-    /* -------------------------------------------------
-       PREPARE ORIGINAL VIDEOS
-    ------------------------------------------------- */
-
-    originalMedia.forEach(element => {
-
         if (element.tagName === "VIDEO") {
-
             element.muted = true;
-
             element.playsInline = true;
-
             element.loop = true;
 
-
-            const playPromise =
-                element.play();
-
+            const playPromise = element.play();
 
             if (playPromise !== undefined) {
-
-                playPromise.catch(
-                    () => {}
-                );
-
+                playPromise.catch(() => {});
             }
-
         }
-
     });
 
-
     /*
-    Aspettiamo due frame.
-
-    Il primo applica il CSS,
-    il secondo permette al browser
-    di calcolare le larghezze reali.
+    Aspetta due frame per applicare il CSS
+    e calcolare le larghezze reali.
     */
 
     requestAnimationFrame(() => {
-
         requestAnimationFrame(() => {
+            /*
+            LARGHEZZA DELLA SEQUENZA ORIGINALE
+            */
 
-
-            /* =============================================
-               ORIGINAL SEQUENCE WIDTH
-            ============================================= */
-
-            const originalWidth =
-                originalMedia.reduce(
-                    (total, element) => {
-
-                        return (
-                            total +
-                            element
-                                .getBoundingClientRect()
-                                .width
-                        );
-
-                    },
-                    0
-                );
-
+            const originalWidth = originalMedia.reduce(
+                (total, element) => {
+                    return (
+                        total +
+                        element.getBoundingClientRect().width
+                    );
+                },
+                0
+            );
 
             if (originalWidth <= 0) {
-
-                console.warn(
-                    "Carousel: media width is 0."
-                );
-
+                console.warn("Carousel: media width is 0.");
                 return;
-
             }
 
-
-            /* =============================================
-               CLONE MEDIA FOR INFINITE LOOP
-            ============================================= */
+            /*
+            DUPLICA I MEDIA PER IL LOOP CONTINUO
+            */
 
             let clonePasses = 0;
 
-
-            /*
-            Continuiamo a duplicare la sequenza
-            fino ad avere abbastanza contenuto
-            per riempire completamente il viewport
-            durante il loop.
-            */
-
             do {
-
                 originalMedia.forEach(element => {
+                    const clone = element.cloneNode(true);
 
-                    const clone =
-                        element.cloneNode(true);
+                    clone.classList.add("carousel-clone");
+                    clone.classList.remove("is-active");
 
-
-                    clone.classList.add(
-                        "carousel-clone"
-                    );
-
-
-                    clone.classList.remove(
-                        "is-active"
-                    );
-
-
-                    if (
-                        clone.tagName === "VIDEO"
-                    ) {
-
+                    if (clone.tagName === "VIDEO") {
                         clone.muted = true;
-
                         clone.playsInline = true;
-
                         clone.loop = true;
-
                         clone.autoplay = true;
-
                     }
 
-
-                    strip.appendChild(
-                        clone
-                    );
-
+                    strip.appendChild(clone);
                 });
 
-
                 clonePasses++;
-
-
-            }
-
-            while (
+            } while (
                 strip.scrollWidth <
-                    track.clientWidth +
-                    originalWidth
-                &&
+                    track.clientWidth + originalWidth &&
                 clonePasses < 6
             );
 
-
-            /* =============================================
-               START CLONE VIDEOS
-            ============================================= */
+            /*
+            AVVIA I VIDEO DUPLICATI
+            */
 
             strip
-                .querySelectorAll(
-                    "video.carousel-clone"
-                )
+                .querySelectorAll("video.carousel-clone")
                 .forEach(video => {
+                    const playPromise = video.play();
 
-                    const playPromise =
-                        video.play();
-
-
-                    if (
-                        playPromise !==
-                        undefined
-                    ) {
-
-                        playPromise.catch(
-                            () => {}
-                        );
-
+                    if (playPromise !== undefined) {
+                        playPromise.catch(() => {});
                     }
-
                 });
 
-
-            /* =============================================
-               ANIMATION VALUES
-            ============================================= */
+            /*
+            VALORI DELL'ANIMAZIONE
+            */
 
             let offset = 0;
-
             let previousTime = null;
 
-
-            /* =============================================
-               ANIMATION LOOP
-            ============================================= */
+            /*
+            CICLO DI ANIMAZIONE
+            */
 
             function animateDetailCarousel(time) {
-
-                const project =
-                    track.closest(
-                        ".project"
-                    );
-
+                const project = track.closest(".project");
 
                 /*
-                Se il progetto è stato chiuso,
-                interrompiamo l'animazione.
+                Interrompe l'animazione quando
+                il progetto è stato chiuso.
                 */
 
                 if (
                     !project ||
-                    !project.classList.contains(
-                        "is-open"
-                    )
+                    !project.classList.contains("is-open")
                 ) {
-
-                    detailCarouselAnimation =
-                        null;
-
+                    detailCarouselAnimation = null;
                     return;
-
                 }
 
-
-                /*
-                Primo frame.
-                */
-
-                if (
-                    previousTime === null
-                ) {
-
+                if (previousTime === null) {
                     previousTime = time;
-
                 }
 
-
-                /*
-                Tempo trascorso dal frame precedente,
-                espresso in secondi.
-                */
-
-                const deltaTime =
-                    Math.min(
-                        (
-                            time -
-                            previousTime
-                        ) / 1000,
-                        0.033
-                    );
-
+                const deltaTime = Math.min(
+                    (time - previousTime) / 1000,
+                    0.033
+                );
 
                 previousTime = time;
 
-
                 /*
-                Incremento continuo.
-
-                È basato sul tempo,
-                quindi funziona uguale
-                a 60Hz e 120Hz.
+                Movimento basato sul tempo.
                 */
 
-                offset +=
-                    detailCarouselSpeed *
-                    deltaTime;
-
+                offset += detailCarouselSpeed * deltaTime;
 
                 /*
-                LOOP CONTINUO.
-
-                Manteniamo solo il resto:
-                nessun reset visibile.
+                Loop continuo senza reset visibile.
                 */
 
-                offset =
-                    offset %
-                    originalWidth;
-
-
-                /*
-                Movimento GPU.
-                */
+                offset = offset % originalWidth;
 
                 strip.style.transform =
-                    `translate3d(
-                        ${-offset}px,
-                        0,
-                        0
-                    )`;
+                    `translate3d(${-offset}px, 0, 0)`;
 
-
-                detailCarouselAnimation =
-                    requestAnimationFrame(
-                        animateDetailCarousel
-                    );
-
-            }
-
-
-            detailCarouselAnimation =
-                requestAnimationFrame(
+                detailCarouselAnimation = requestAnimationFrame(
                     animateDetailCarousel
                 );
+            }
 
+            detailCarouselAnimation = requestAnimationFrame(
+                animateDetailCarousel
+            );
         });
-
     });
-
 }
 
 
-
 /* =========================================================
-   STOP DETAIL CAROUSEL
+   FERMA IL CAROSELLO DEL PROGETTO APERTO
 ========================================================= */
 
 function stopDetailCarousel(track) {
-
-    /* -------------------------------------------------
-       CANCEL ANIMATION
-    ------------------------------------------------- */
-
     if (detailCarouselAnimation) {
-
-        cancelAnimationFrame(
-            detailCarouselAnimation
-        );
-
-
-        detailCarouselAnimation =
-            null;
-
+        cancelAnimationFrame(detailCarouselAnimation);
+        detailCarouselAnimation = null;
     }
-
 
     if (!track) {
-
-        detailCarouselTrack =
-            null;
-
+        detailCarouselTrack = null;
         return;
-
     }
 
-
-    const strip =
-        track.querySelector(
-            ".detail-carousel-strip"
-        );
-
+    const strip = track.querySelector(".detail-carousel-strip");
 
     if (strip) {
+        /*
+        METTE IN PAUSA TUTTI I VIDEO
+        */
 
-        /* -------------------------------------------------
-           PAUSE VIDEOS
-        ------------------------------------------------- */
-
-        strip
-            .querySelectorAll("video")
-            .forEach(video => {
-
-                video.pause();
-
-            });
-
-
-        /* -------------------------------------------------
-           ORIGINAL MEDIA ONLY
-        ------------------------------------------------- */
-
-        const originals =
-            Array.from(
-                strip.querySelectorAll(
-                    "img:not(.carousel-clone), video:not(.carousel-clone)"
-                )
-            );
-
+        strip.querySelectorAll("video").forEach(video => {
+            video.pause();
+        });
 
         /*
-        Riporta gli originali direttamente
-        dentro .project-visual.
+        RECUPERA SOLTANTO GLI ORIGINALI
+        */
+
+        const originals = Array.from(
+            strip.querySelectorAll(
+                "img:not(.carousel-clone), video:not(.carousel-clone)"
+            )
+        );
+
+        /*
+        Riporta gli originali nel contenitore iniziale.
         */
 
         originals.forEach(element => {
-
-            if (
-                element.tagName === "VIDEO"
-            ) {
-
+            if (element.tagName === "VIDEO") {
                 element.loop = false;
 
-
                 try {
-
                     element.currentTime = 0;
-
+                } catch (error) {
+                    // Il video potrebbe non essere ancora pronto.
                 }
-
-                catch (error) {
-
-                    // ignore
-
-                }
-
             }
 
-
-            track.appendChild(
-                element
-            );
-
+            track.appendChild(element);
         });
 
-
         /*
-        Eliminando la strip vengono eliminati
-        automaticamente anche tutti i cloni.
+        Rimuove la striscia e tutti i cloni.
         */
 
         strip.remove();
-
     }
 
-
     track.scrollLeft = 0;
-
-
-    detailCarouselTrack =
-        null;
-
+    detailCarouselTrack = null;
 }
 
 
-
 /* =========================================================
-   OPEN PROJECT
+   APRI PROGETTO
 ========================================================= */
 
 function openProject(project) {
-
     if (!project) return;
 
-
-    /*
-    Evita doppia apertura.
-    */
-
-    if (
-        openedProject === project
-    ) {
-
+    if (openedProject === project) {
         return;
-
     }
 
+    previousScrollPosition = window.scrollY;
 
-    previousScrollPosition =
-        window.scrollY;
-
-
-    const visual =
-        project.querySelector(
-            ".project-visual"
-        );
-
+    const visual = project.querySelector(".project-visual");
 
     if (!visual) return;
 
+    /*
+    SALVA L'ALTEZZA ORIGINALE
+    */
 
-    /* -------------------------------------------------
-       SAVE ORIGINAL HEIGHT
-    ------------------------------------------------- */
-
-    const visualHeight =
-        visual
-            .getBoundingClientRect()
-            .height;
-
+    const visualHeight = visual.getBoundingClientRect().height;
 
     project.style.setProperty(
         "--detail-visual-height",
         `${visualHeight}px`
     );
 
+    /*
+    ATTIVA LA MODALITÀ DETTAGLIO
+    */
 
-    /* -------------------------------------------------
-       ACTIVATE DETAIL MODE
-    ------------------------------------------------- */
+    document.body.classList.add("project-detail-open");
+    project.classList.add("is-open");
 
-    document.body.classList.add(
-        "project-detail-open"
-    );
+    openedProject = project;
 
+    /*
+    ACCESSIBILITÀ
+    */
 
-    project.classList.add(
-        "is-open"
-    );
-
-
-    openedProject =
-        project;
-
-
-    /* -------------------------------------------------
-       ACCESSIBILITY
-    ------------------------------------------------- */
-
-    const detail =
-        project.querySelector(
-            ".project-detail"
-        );
-
+    const detail = project.querySelector(".project-detail");
 
     if (detail) {
-
-        detail.setAttribute(
-            "aria-hidden",
-            "false"
-        );
-
+        detail.setAttribute("aria-hidden", "false");
     }
 
-
-    /* -------------------------------------------------
-       RESET PARALLAX
-    ------------------------------------------------- */
+    /*
+    AZZERA IL PARALLASSE
+    */
 
     project.parallaxY = 0;
 
-
-    const motion =
-        project.querySelector(
-            ".project-motion"
-        );
-
+    const motion = project.querySelector(".project-motion");
 
     if (motion) {
-
-        motion.style.transform =
-            "translate3d(0, 0, 0)";
-
+        motion.style.transform = "translate3d(0, 0, 0)";
     }
 
-
-    /* -------------------------------------------------
-       PAGE TO TOP
-    ------------------------------------------------- */
+    /*
+    TORNA IN CIMA ALLA PAGINA
+    */
 
     window.scrollTo({
-
         top: 0,
-
         behavior: "smooth"
-
     });
 
-
-    /* -------------------------------------------------
-       START HORIZONTAL AUTO CAROUSEL
-    ------------------------------------------------- */
+    /*
+    AVVIA IL CAROSELLO ORIZZONTALE
+    */
 
     requestAnimationFrame(() => {
-
         requestAnimationFrame(() => {
-
-            startDetailCarousel(
-                visual
-            );
-
+            startDetailCarousel(visual);
         });
-
     });
-
 }
 
 
-
 /* =========================================================
-   CLOSE PROJECT
+   CHIUDI PROGETTO
 ========================================================= */
 
 function closeProject() {
-
     if (!openedProject) return;
 
+    const oldProject = openedProject;
 
-    const oldProject =
-        openedProject;
+    const visual = oldProject.querySelector(".project-visual");
 
+    /*
+    FERMA IL CAROSELLO
+    */
 
-    const visual =
-        oldProject.querySelector(
-            ".project-visual"
-        );
+    stopDetailCarousel(visual);
 
+    /*
+    NASCONDE I DETTAGLI
+    */
 
-    /* -------------------------------------------------
-       STOP DETAIL CAROUSEL
-    ------------------------------------------------- */
-
-    stopDetailCarousel(
-        visual
-    );
-
-
-    /* -------------------------------------------------
-       HIDE DETAILS
-    ------------------------------------------------- */
-
-    const detail =
-        oldProject.querySelector(
-            ".project-detail"
-        );
-
+    const detail = oldProject.querySelector(".project-detail");
 
     if (detail) {
-
-        detail.setAttribute(
-            "aria-hidden",
-            "true"
-        );
-
+        detail.setAttribute("aria-hidden", "true");
     }
 
+    /*
+    RIPRISTINA L'ELENCO DEI PROGETTI
+    */
 
-    /* -------------------------------------------------
-       RESTORE HOMEPAGE
-    ------------------------------------------------- */
+    oldProject.classList.remove("is-open");
+    document.body.classList.remove("project-detail-open");
 
-    oldProject.classList.remove(
-        "is-open"
-    );
+    oldProject.style.removeProperty("--detail-visual-height");
 
+    openedProject = null;
 
-    document.body.classList.remove(
-        "project-detail-open"
-    );
-
-
-    oldProject.style.removeProperty(
-        "--detail-visual-height"
-    );
-
-
-    openedProject =
-        null;
-
-
-    /* -------------------------------------------------
-       RETURN TO PREVIOUS SCROLL POSITION
-    ------------------------------------------------- */
+    /*
+    RIPRISTINA LA POSIZIONE DI SCORRIMENTO
+    */
 
     requestAnimationFrame(() => {
-
         window.scrollTo({
-
-            top:
-                previousScrollPosition,
-
-            behavior:
-                "auto"
-
+            top: previousScrollPosition,
+            behavior: "auto"
         });
 
-
-        /*
-        Riavvia il carosello homepage
-        del progetto appena chiuso.
-        */
-
-        if (
-            visual &&
-            visual.homeCarousel
-        ) {
-
+        if (visual && visual.homeCarousel) {
             visual.homeCarousel.resume();
-
         }
-
     });
-
 }
 
 
-
 /* =========================================================
-   PROJECT INFO CLICK
+   CLICK SULLE INFORMAZIONI DEL PROGETTO
 ========================================================= */
 
 projectInfos.forEach(info => {
+    info.setAttribute("role", "button");
+    info.setAttribute("tabindex", "0");
 
     /*
-    Accessibile anche da tastiera.
+    MOUSE / TOUCH
     */
 
-    info.setAttribute(
-        "role",
-        "button"
-    );
+    info.addEventListener("click", () => {
+        const project = info.closest(".project");
+        openProject(project);
+    });
 
+    /*
+    TASTIERA
+    */
 
-    info.setAttribute(
-        "tabindex",
-        "0"
-    );
+    info.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
 
-
-    /* -------------------------------------------------
-       MOUSE / TOUCH
-    ------------------------------------------------- */
-
-    info.addEventListener(
-        "click",
-        () => {
-
-            const project =
-                info.closest(
-                    ".project"
-                );
-
-
-            openProject(
-                project
-            );
-
+            const project = info.closest(".project");
+            openProject(project);
         }
-    );
-
-
-    /* -------------------------------------------------
-       KEYBOARD
-    ------------------------------------------------- */
-
-    info.addEventListener(
-        "keydown",
-        event => {
-
-            if (
-                event.key === "Enter" ||
-                event.key === " "
-            ) {
-
-                event.preventDefault();
-
-
-                const project =
-                    info.closest(
-                        ".project"
-                    );
-
-
-                openProject(
-                    project
-                );
-
-            }
-
-        }
-    );
-
+    });
 });
 
 
-
 /* =========================================================
-   LOGO = CLOSE PROJECT
+   LOGO = CHIUDI PROGETTO
 ========================================================= */
 
 if (portfolioLogo) {
-
-    portfolioLogo.addEventListener(
-        "click",
-        event => {
-
-            if (
-                document.body
-                    .classList
-                    .contains(
-                        "project-detail-open"
-                    )
-            ) {
-
-                event.preventDefault();
-
-
-                closeProject();
-
-            }
-
+    portfolioLogo.addEventListener("click", event => {
+        if (
+            document.body.classList.contains("project-detail-open")
+        ) {
+            event.preventDefault();
+            closeProject();
         }
-    );
-
+    });
 }
 
 
-
 /* =========================================================
-   ESC = CLOSE PROJECT
+   ESC = CHIUDI PROGETTO
 ========================================================= */
 
-window.addEventListener(
-    "keydown",
-    event => {
-
-        if (
-            event.key === "Escape" &&
-            openedProject
-        ) {
-
-            closeProject();
-
-        }
-
+window.addEventListener("keydown", event => {
+    if (event.key === "Escape" && openedProject) {
+        closeProject();
     }
-);
+});
+
+
+/* =========================================================
+   LANDING PAGE — HOME.HTML
+
+   Scorrendo normalmente:
+   - la maschera bianca sale;
+   - la fotografia rimane ferma;
+   - i link rimangono fermi e cliccabili.
+
+   Scorrendo indietro, la maschera ritorna.
+========================================================= */
+
+(() => {
+    const section = document.querySelector(".landing-scroll");
+    const scene = document.querySelector(".landing-scene");
+    const mask = document.querySelector(".landing-mask");
+
+    /*
+    Questo blocco si attiva soltanto
+    nella pagina che contiene la landing.
+    */
+
+    if (!section || !scene || !mask) {
+        return;
+    }
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
+
+    let framePending = false;
+
+    /*
+    Ogni apertura della landing parte
+    con la maschera completa.
+    */
+
+    if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+    }
+
+    /*
+    AGGIORNA LA POSIZIONE DELLA MASCHERA
+    */
+
+    function update() {
+        framePending = false;
+
+        const distance =
+            section.offsetHeight - scene.offsetHeight;
+
+        const progress =
+            distance > 0
+                ? Math.min(
+                    1,
+                    Math.max(
+                        0,
+                        -section.getBoundingClientRect().top / distance
+                    )
+                )
+                : 0;
+
+        /*
+        Con la preferenza "movimento ridotto",
+        la maschera sfuma invece di spostarsi.
+        */
+
+        mask.style.transform = reducedMotion.matches
+            ? "none"
+            : `translate3d(0, ${-progress * 100}%, 0)`;
+
+        mask.style.opacity = reducedMotion.matches
+            ? String(1 - progress)
+            : "1";
+    }
+
+    /*
+    LIMITA GLI AGGIORNAMENTI A UNO PER FRAME
+    */
+
+    function requestUpdate() {
+        if (framePending) return;
+
+        framePending = true;
+        requestAnimationFrame(update);
+    }
+
+    /*
+    SCORRIMENTO
+    */
+
+    window.addEventListener(
+        "scroll",
+        requestUpdate,
+        { passive: true }
+    );
+
+    /*
+    RIDIMENSIONAMENTO DELLA FINESTRA
+    */
+
+    window.addEventListener(
+        "resize",
+        requestUpdate,
+        { passive: true }
+    );
+
+    /*
+    CAMBIO DELLA PREFERENZA DI MOVIMENTO
+    */
+
+    reducedMotion.addEventListener(
+        "change",
+        requestUpdate
+    );
+
+    /*
+    APERTURA / RITORNO ALLA LANDING
+    */
+
+    window.addEventListener("pageshow", () => {
+        window.scrollTo(0, 0);
+        requestUpdate();
+    });
+
+    /*
+    STATO INIZIALE
+    */
+
+    update();
+})();

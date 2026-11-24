@@ -25,7 +25,8 @@ html,
 body {
     width: 100%;
     min-height: 100%;
-
+    margin: 0;
+    scroll-behavior: auto;
     background: var(--background);
 }
 
@@ -38,6 +39,22 @@ body {
 
     overflow-x: hidden;
 }
+
+body.landing-page {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: #fff;
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 400;
+    }
+
+.landing-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    text-decoration-thickness: 4px;
+}
+
 
 
 /* =========================================================
@@ -271,7 +288,7 @@ Il JavaScript mostra solamente quello attivo.
 
 .project-01 {
     left: var(--page-margin);
-    top: 10.20vw;
+    top: 10.3vw;
 
     width: 30.5vw;
     height: 40.38vw;
@@ -281,7 +298,7 @@ Il JavaScript mostra solamente quello attivo.
 /* 02 UNDECLARED */
 
 .project-02 {
-    left: 35vw;
+    left: 34.8vw;
     top: 9.50vw;
 
     width: 30.5vw;
@@ -293,7 +310,7 @@ Il JavaScript mostra solamente quello attivo.
 
 .project-03 {
     right: var(--page-margin);
-    top: 10vw;
+    top: 11.5vw;
 
     width: 30.5vw;
     height: 40.38vw;
@@ -403,6 +420,114 @@ Il JavaScript mostra solamente quello attivo.
     margin: 0;
 }
 
+ .landing-page *,
+    .landing-page *::before,
+    .landing-page *::after {
+      box-sizing: border-box;
+    }
+
+    .landing-scroll {
+      /* Aumenta 220 per una rimozione della maschera più lenta. */
+      height: 220vh;
+      height: 220svh;
+      position: relative;
+    }
+
+    .landing-scene {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
+      isolation: isolate;
+      background: #fff;
+    }
+
+    .landing-photo,
+    .landing-mask {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      object-fit: cover;
+      object-position: 50% 50%;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .landing-photo { z-index: 0; }
+
+    .landing-mask {
+      z-index: 1;
+      /* Il PNG contiene solo il bianco: nelle aperture è trasparente. */
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+    }
+
+    .landing-link {
+      position: absolute;
+      z-index: 2;
+      display: block;
+      margin: 0;
+      padding: 8px 0;
+      color: #ff4b2b;
+      font-family: inherit;
+      font-weight: inherit;
+      font-size: clamp(18px, 2.55vw, 52px);
+      line-height: 1.1;
+      text-decoration: none;
+      text-transform: uppercase;
+      transform: translateY(-50%);
+      min-height: 44px;
+      align-content: center;
+    }
+
+    .landing-link:visited,
+    .landing-link:hover,
+    .landing-link:active {
+      color: #ff4b2b;
+    }
+
+    .landing-link:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 6px;
+      background: #fff;
+    }
+
+    .landing-name {
+      left: 2.6%;
+      top: 37%;
+      max-width: 65%;
+    }
+
+    .landing-projects {
+      right: 2.5%;
+      top: 62%;
+    }
+
+    @media (max-width: 600px) {
+      .landing-name {
+        left: 5%;
+        top: 30%;
+        max-width: 90%;
+      }
+
+      .landing-projects {
+        right: 5%;
+        top: 70%;
+      }
+
+      .landing-link {
+        font-size: clamp(18px, 4.6vw, 28px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .landing-mask { will-change: opacity; }
+    }
 
 /* =========================================================
    TABLET
@@ -870,6 +995,18 @@ comportamento dei media originali.
 
 .project-detail a:hover {
     color: var(--blue);
+}
+
+/* SOEMA: elimina il filo chiaro intorno ai video */
+.project-01:not(.is-open) .project-visual {
+    background: var(--background);
+}
+
+.project-01:not(.is-open) .project-visual > video {
+    inset: -2px;
+    width: calc(100% + 4px);
+    height: calc(100% + 4px);
+    object-fit: cover;
 }
 
 
