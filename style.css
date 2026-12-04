@@ -11,9 +11,9 @@
 :root {
     --page-margin: 3.17vw;
 
-    --background: #121214;
+    
     --orange: #FF5A23;
-    --blue: #00E5FF;
+    --blue: #0099ff;
 
     /* MOBILE */
     --mobile-margin: 16px;
@@ -321,7 +321,7 @@ Il JavaScript mostra solamente quello attivo.
 
 .project-04 {
     left: var(--page-margin);
-    top: 67.61vw;
+    top: 60.61vw;
 
     width: 18.24vw;
     height: 30.38vw;
@@ -331,10 +331,10 @@ Il JavaScript mostra solamente quello attivo.
 /* 05 OMINO DEL SONNO */
 
 .project-05 {
-    right: 15vw;
-    top: 70vw;
+    right: 26.4vw;
+    top: 60vw;
 
-    width: 50.18vw;
+    width: 51.18vw;
     height: 30.38vw;
 
     z-index: 4;
@@ -344,13 +344,13 @@ Il JavaScript mostra solamente quello attivo.
 /* 06 TYPOGRAPHY */
 
 .project-06 {
-    left: 12.11vw;
-    top: 108.10vw;
+    right: var(--page-margin);
+    top: 60vw;
 
     width: 22.24vw;
     height: 30.38vw;
 
-    z-index: 2;
+    z-index: 3;
 }
 
 
