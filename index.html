@@ -1,523 +1,198 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <meta charset="UTF-8">
+  <title>Projects — Alice Miyake</title>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>
-        Alice Miyake — Graphic Design Portfolio
-    </title>
-
-    <link
-        rel="stylesheet"
-        href="style.css"
-    >
-
-    <script
-        src="script.js"
-        defer
-    ></script>
-
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 
+<body class="index-page" data-page="index">
 
-<body>
+  <header class="site-header">
+    <a href="home.html">
+      ALICE MIYAKE PORTFOLIO
+    </a>
 
+    <a
+      class="header-email"
+      href="mailto:miyakea28@gmail.com"
+    >
+      MIYAKEA28@GMAIL.COM
+    </a>
 
-    <!-- =====================================================
-         HEADER
-    ====================================================== -->
+    <a class="header-about" href="about.html">
+      ABOUT ME
+    </a>
+  </header>
 
-    <header class="header">
+  <main class="index-main">
 
-        <a
-            href="#"
-            class="logo"
-        >
-            ALICE MIYAKE PORTFOLIO
-        </a>
+    <nav class="projects-row" aria-label="Projects">
 
+      <!-- OMINO DEL SONNO -->
 
-        <a
-            href="#"
-            class="mail"
-        >
-            MIYAKEA28@GMAIL.COM
-        </a>
-
-        <a
-            href="about.html"
-            class="about"
-        >
-            ABOUT ME
-        </a>
-
-      
-
-    </header>
-
-
-
-    <!-- =====================================================
-         PORTFOLIO
-    ====================================================== -->
-
-    <main class="portfolio">
-
-
-
-        <!-- =================================================
-             01 SOEMA
-        ================================================== -->
-
-        <article
-            class="project project-01"
-
-            data-speed="0.25"
-            data-lag="0.10"
-            data-max="0.08"
-        >
-
-            <div class="project-motion">
-
-
-                <!--
-                INSERISCI QUI LE FOTO DI SOEMA
-
-                Per aggiungere altre foto:
-                aggiungi semplicemente un altro percorso
-                preceduto da |
-
-                Esempio:
-                images/soema-04.jpg
-                -->
-
-                <div
-                    class="project-visual"
-
-                    data-media="
-                        images/soema-01.jpg|
-                        images/soema-02.jpg|
-                        videos/soema-01.mp4|
-                        images/soema-08.webp|
-                        videos/soema-03.mp4|
-                        images/soema-06.jpg|   
-                        
-                    "
-
-                    data-duration="2800"
-                ></div>
-
-
-                <div class="project-info">
-
-                    <div>
-                        01_SOEMA
-                    </div>
-
-                    <div>
-                        Field: Speculative, Branding, Editorial,<br>
-                        Prototyping, Research, Experience,<br>
-                        Interaction
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- ================================================
-         DETTAGLI CHE COMPAIONO DOPO IL CLICK
-    ================================================= -->
-
-    <div class="project-detail" aria-hidden="true">
-
-        <div class="detail-number">
-            01_SOEMA
+      <a
+        class="project-card"
+        data-project="omino"
+        href="project.html?id=omino"
+      >
+        <div class="project-cover">
+          <img
+            src="images/omino-01.jpg"
+            alt="Omino del sonno"
+            decoding="async"
+          >
         </div>
 
+        <div class="project-caption">
+          <div class="caption-heading">
+            <span>[ OMINO DEL SONNO ]</span>
+            <span>*anno</span>
+          </div>
 
-        <div class="detail-description">
+          <p>Field: Editorial, Illustration</p>
+        </div>
+      </a>
 
-            <p>
-                SOEMA is a fictional B2B brand operating in a near-future
-                scenario in which the victims of infrastructural processes
-                are recycled into raw materials for new building products.
-            </p>
+      <!-- UNDECLARED -->
 
-            <p>
-                The project begins with the question: “What if human bodies
-                became construction materials?”. By adopting <br> the language
-                and visual codes of corporate communication, sustainability,
-                and innovation, SOEMA makes <br> an ethically unacceptable
-                practice appear credible and legitimate.
-            </p>
-
-            <p>
-                This speculative scenario amplifies a dynamic that is already
-                present in contemporary society: the ability <br> of economic and
-                communication systems to transform exploitation, loss, and
-                violence into profit.
-            </p>
-
+      <a
+        class="project-card"
+        data-project="undeclared"
+        href="project.html?id=undeclared"
+      >
+        <div class="project-cover">
+          <img
+            src="images/undeclared-11.png"
+            alt="Undeclared"
+            decoding="async"
+          >
         </div>
 
+        <div class="project-caption">
+          <div class="caption-heading">
+            <span>[ UNDECLARED ]</span>
+            <span>*anno</span>
+          </div>
 
-        <div class="detail-meta">
+          <p>Field: Exhibition, Branding</p>
+        </div>
+      </a>
 
-            <div>
-                2025/26
-            </div>
+      <!-- SOEMA -->
 
-            <div>
-                Field: Speculative,<br>
-                Branding, Editorial,<br>
-                Prototyping, Research,<br>
-                Experience, Interaction
-            </div>
-
+      <a
+        class="project-card"
+        data-project="soema"
+        href="project.html?id=soema"
+      >
+        <div class="project-cover">
+          <img
+            src="images/soema-06.jpg"
+            alt="SOEMA"
+            decoding="async"
+          >
         </div>
 
+        <div class="project-caption">
+          <div class="caption-heading">
+            <span>[ SOEMA ]</span>
+            <span>*anno</span>
+          </div>
 
-        <div class="detail-extra">
+          <p>
+            Field: Speculative, Branding, Editorial,
+            Prototyping, Research, Experience, Interaction
+          </p>
+        </div>
+      </a>
 
-            <div>
-                Team: Rafael Frick,<br>
-                Martina Ghezzi, Simone<br>
-                Menoni, Giacomo<br>
-                Piganzoli, Marie Samba
-            </div>
+      <!-- SCIT -->
 
-            <div>
-                <a
-                    href="https://soemagroup.com"
-                    target="_blank"
-                    rel="noopener"
-                >
-                    soemagroup.com
-                </a>
-            </div>
-
+      <a
+        class="project-card"
+        data-project="scit"
+        href="project.html?id=scit"
+      >
+        <div class="project-cover">
+          <img
+            src="images/scit-03.jpg"
+            alt="SCIT"
+            decoding="async"
+          >
         </div>
 
-    </div>
-
-        </article>
-
-
-
-        <!-- =================================================
-             02 UNDECLARED
-        ================================================== -->
-
-        <article
-            class="project project-02"
-
-            data-speed="-0.40"
-            data-lag="0.14"
-            data-max="0.11"
-        >
-
-            <div class="project-motion">
-
-
-                <!-- FOTO UNDECLARED -->
-
-                <div
-                    class="project-visual"
-
-                    data-media="
-                        images/undeclared-01.jpg|
-                        videos/undeclared-02.mp4|
-                        images/undeclared-06.jpg|
-                        videos/undeclared-02.mp4|
-                        images/undeclared-07.jpg|
-                    "
-
-                    data-duration="4100"
-                ></div>
-
-
-                <div class="project-info">
-
-                    <div>
-                        02_UNDECLARED
-                    </div>
-
-                    <div>
-                        Field: Exhibition, Branding
-                    </div>
-
-                </div>
-
-            </div>
-
-        </article>
-
-
-
-        <!-- =================================================
-             03 SCIT
-        ================================================== -->
-
-        <article
-            class="project project-03"
-
-            data-speed="0.55"
-            data-lag="0.18"
-            data-max="0.14"
-        >
-
-            <div class="project-motion">
-
-
-                <!-- FOTO SCIT -->
-
-                <div
-                    class="project-visual"
-
-                    data-media="
-                        images/scit-01.jpg|
-                        videos/scit-01.mp4|
-                        images/scit-06.jpg|
-                    "
-
-                    data-duration="2300"
-                ></div>
-
-
-                <div class="project-info">
-
-                    <div>
-                        03_SCIT
-                    </div>
-
-                    <div>
-                        Field: Branding, Graphic, Editorial, Motion
-                    </div>
-
-                </div>
-
-            </div>
-
-        </article>
-
-
-
-        <!-- =================================================
-             04 METROPOLITANA POLITECNICA
-        ================================================== -->
-
-        <article
-            class="project project-04"
-
-            data-speed="-0.30"
-            data-lag="0.08"
-            data-max="0.10"
-        >
-
-            <div class="project-motion">
-
-
-                <!-- FOTO METROPOLITANA -->
-
-                <div
-                    class="project-visual"
-
-                    data-media="
-                        images/metro-01.jpg|
-                        images/metro-02.jpg|
-                        images/metro-03.jpg|
-                        images/metro-04.jpg|
-                        images/metro-05.jpg|
-                    "
-
-                    data-duration="3500"
-                ></div>
-
-
-                <div class="project-info">
-
-                    <div>
-                        04_METROPOLITANA POLITECNICA
-                    </div>
-
-                    <div>
-                        Field: Game, Graphic, Research
-                    </div>
-
-                </div>
-
-            </div>
-
-        </article>
-
-
-
-        <!-- =================================================
-             05 OMINO DEL SONNO
-        ================================================== -->
-
-        <article
-            class="project project-05"
-
-             data-speed="-0.10"
-             data-lag="0.20"
-             data-max="0.11"
-
-             data-mobile-speed="0.32"
-             data-mobile-lag="0.055"
-             data-mobile-max="0.12"
-        >
-
-            <div class="project-motion">
-
-
-                <!-- FOTO OMINO DEL SONNO -->
-
-                <div
-                    class="project-visual"
-
-                    data-media="images/omino-01.jpg"
-
-                    data-duration="4700"
-                ></div>
-
-
-                <div class="project-info">
-
-                    <div>
-                        05_OMINO DEL SONNO
-                    </div>
-
-                    <div>
-                        Field: Editorial, Illustration
-                    </div>
-
-                </div>
-
-            </div>
-
-        </article>
-
-
-
-        <!-- =================================================
-             06 TYPOGRAPHY
-        ================================================== -->
-
-        <article
-            class="project project-06"
-
-    data-speed="-0.60"
-    data-lag="0.16"
-    data-max="0.15"
-
-    data-mobile-speed="-0.60"
-    data-mobile-lag="0.18"
-    data-mobile-max="0.18"
-
-    data-mobile-local="true"
-        >
-
-            <div class="project-motion">
-
-
-                <!-- FOTO TYPOGRAPHY -->
-
-                <div
-                    class="project-visual"
-
-                    data-media="
-                        images/typo-01.jpg|
-                        images/typo-02.jpeg|
-                        images/typo-03.jpeg|
-                    "
-
-                    data-duration="3000"
-                ></div>
-
-
-                <div class="project-info">
-
-                    <div>
-                        06_タイポグラフィー
-                    </div>
-
-                    <div>
-                        Field: Editorial
-                    </div>
-
-                </div>
-
-            </div>
-
-        </article>
-
-
-
-        <!-- =================================================
-             07 RISCOPRENDO IL FEMMINILE
-        ================================================== -->
-
-        <article
-            class="project project-07"
-
-    data-speed="-0.40"
-    data-lag="0.40"
-    data-max="0.11"
-
-    data-mobile-speed="0.65"
-    data-mobile-lag="0.20"
-    data-mobile-max="0.18"
-
-    data-mobile-local="true"
-        >
-
-            <div class="project-motion">
-
-
-                <!-- FOTO RISCOPRENDO IL FEMMINILE -->
-
-                <div
-                    class="project-visual"
-
-                    data-media="
-                        images/jeanne-01.png|
-                        images/jeanne-02.jpg|
-                        images/jeanne-03.png|
-                    "
-
-                    data-duration="3900"
-                ></div>
-
-
-                <div class="project-info">
-
-                    <div>
-                        07_RISCOPRENDO IL FEMMINILE
-                    </div>
-
-                    <div>
-                        Field: Research, Editorial, Podcast
-                    </div>
-
-                </div>
-
-            </div>
-
-        </article>
-
-
-
-    </main>
-
+        <div class="project-caption">
+          <div class="caption-heading">
+            <span>[ SCIT ]</span>
+            <span>*anno</span>
+          </div>
+
+          <p>Field: Branding, Graphic, Editorial, Motion</p>
+        </div>
+      </a>
+
+      <!-- FOTO -->
+
+      <a
+        class="project-card"
+        data-project="foto"
+        href="foto.html"
+      >
+        <div class="project-cover">
+          <img
+            src="images/foto.jpg"
+            alt="Foto"
+            decoding="async"
+          >
+        </div>
+
+        <div class="project-caption">
+          <div class="caption-heading">
+            <span>[ FOTO ]</span>
+            <span>*anno</span>
+          </div>
+
+          <p>Field: Photography</p>
+        </div>
+      </a>
+
+      <!-- DISEGNI -->
+
+      <a
+        class="project-card is-drawing"
+        data-project="disegni"
+        href="disegni.html"
+      >
+        <div class="project-cover">
+          <img
+            src="images/disegni.png"
+            alt="Disegni"
+            decoding="async"
+          >
+        </div>
+
+        <div class="project-caption">
+          <div class="caption-heading">
+            <span>[ DISEGNI ]</span>
+            <span>*anno</span>
+          </div>
+
+          <p>Field: Drawing</p>
+        </div>
+      </a>
+
+    </nav>
+
+  </main>
+
+  <footer class="index-footer">
+    LATEST UPDATE: DEC 2026
+  </footer>
 
 </body>
-
 </html>

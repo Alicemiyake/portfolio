@@ -1,53 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <meta charset="UTF-8">
+  <title>Alice Miyake — Portfolio</title>
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>
-        Alice Miyake — Graphic Design Portfolio
-    </title>
-
-    <link
-        rel="stylesheet"
-        href="style.css"
-    >
-
-    <script
-        src="script.js"
-        defer
-    ></script>
-
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 
- <body class="landing-page">
+<body class="landing-page" data-page="home">
 
-  <main class="landing-scroll" aria-label="Alice Miyake, portfolio">
-    <div class="landing-scene">
-      <!-- Foto originale SENZA scritte. -->
-      <img class="landing-photo" src="images/home-foto.jpg"
-           alt="Ritratto di Alice Miyake visto dall’alto"
-           fetchpriority="high" draggable="false">
+  <a
+    class="landing-entry"
+    href="index.html"
+    aria-label="Enter Alice Miyake’s portfolio"
+  >
+    <img
+      class="landing-photo"
+      src="images/home.jpg"
+      alt=""
+      fetchpriority="high"
+    >
 
-      <!-- Stesse dimensioni e inquadratura della foto.
-           Bianco opaco fuori dalla sagoma, trasparente nelle aperture.
-           Non usare qui la foto già mascherata né lo screenshot. -->
-      <img class="landing-mask" src="images/home-maschera.png"
-           alt="" aria-hidden="true" draggable="false">
+    <span class="landing-signature">
+      ALICE MIYAKE PORTFOLIO
+    </span>
+  </a>
 
-      <a class="landing-link landing-name" href="index.html">
-        ALICE MIYAKE PORTFOLIO
-      </a>
-      <a class="landing-link landing-projects" href="index.html">
-        PROJECTS
-      </a>
-    </div>
-  </main>
-  
+  <span class="cursor-label" aria-hidden="true">
+    CLICK ANYWHERE
+  </span>
+
 </body>
+</html>

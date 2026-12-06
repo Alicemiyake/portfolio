@@ -1,1194 +1,669 @@
 /* =========================================================
-   PROJECTS
+   CONTENUTI DELLE PAGINE PROGETTO
+
+   Modifica qui:
+   - year
+   - field
+   - description
+   - credits
+   - media
 ========================================================= */
 
-const projects = document.querySelectorAll(".project");
+const PROJECTS = {
+
+  omino: {
+    title: "OMINO DEL SONNO",
+    year: "*anno",
+
+    field: "Editorial, Illustration",
+
+    description: [
+      "*descrizione del progetto"
+    ],
+
+    credits: "*team / credits",
+
+    media: [
+      "images/omino-01.jpg"
+    ]
+  },
+
+  undeclared: {
+    title: "UNDECLARED",
+    year: "*anno",
+
+    field: "Exhibition, Branding",
+
+    description: [
+      "*descrizione del progetto"
+    ],
+
+    credits: "*team / credits",
+
+    media: [
+      "images/undeclared-11.png",
+      "images/undeclared-01.jpg",
+      "videos/undeclared-02.mp4",
+      "images/undeclared-06.jpg",
+      "images/undeclared-07.jpg"
+    ]
+  },
+
+  soema: {
+    title: "SOEMA",
+    year: "*anno",
+
+    field:
+      "Speculative, Branding, Editorial, Prototyping, Research, Experience, Interaction",
+
+    description: [
+      "SOEMA is a fictional B2B brand operating in a near-future scenario in which the victims of infrastructural processes are recycled into raw materials for new building products.",
+
+      "The project begins with the question: “What if human bodies became construction materials?”. By adopting the language and visual codes of corporate communication, sustainability, and innovation, SOEMA makes an ethically unacceptable practice appear credible and legitimate.",
+
+      "This speculative scenario amplifies a dynamic that is already present in contemporary society: the ability of economic and communication systems to transform exploitation, loss, and violence into profit."
+    ],
+
+    credits:
+      "Team: Rafael Frick, Martina Ghezzi, Simone Menoni, Giacomo Piganzoli, Marie Samba",
+
+    website: "https://soemagroup.com",
+
+    media: [
+      "images/soema-01.jpg",
+      "images/soema-02.jpg",
+      "videos/soema-01.mp4",
+      "images/soema-08.webp",
+      "videos/soema-03.mp4",
+      "images/soema-06.jpg"
+    ]
+  },
+
+  scit: {
+    title: "SCIT",
+    year: "*anno",
+
+    field: "Branding, Graphic, Editorial, Motion",
+
+    description: [
+      "*descrizione del progetto"
+    ],
+
+    credits: "*team / credits",
+
+    media: [
+      "images/scit-03.jpg",
+      "images/scit-01.jpg",
+      "videos/scit-01.mp4",
+      "images/scit-06.jpg"
+    ]
+  }
+
+};
 
 
 /* =========================================================
-   PARALLAX — INITIAL STATE
+   LANDING — TESTO CHE SEGUE IL MOUSE
+
+   Il collegamento a tutto schermo è già nell'HTML.
 ========================================================= */
 
-projects.forEach(project => {
-    project.parallaxY = 0;
+function initLanding() {
+  const label = document.querySelector(".cursor-label");
 
-    /*
-    Per i progetti con data-mobile-local="true",
-    il parallasse mobile parte quando il progetto
-    entra nel viewport.
-    */
+  if (!label) return;
 
-    project.mobileParallaxStarted = false;
-    project.mobileStartScroll = 0;
-});
+  let x = 0;
+  let y = 0;
+  let frame = 0;
+
+  function draw() {
+    frame = 0;
+
+    const w = label.offsetWidth;
+    const h = label.offsetHeight;
+
+    const left =
+      x + w + 24 < innerWidth
+        ? x + 16
+        : x - w - 16;
+
+    const top =
+      y + h + 24 < innerHeight
+        ? y + 16
+        : y - h - 16;
+
+    label.style.left = `${Math.max(8, left)}px`;
+    label.style.top = `${Math.max(8, top)}px`;
+
+    label.style.transform = "none";
+    label.style.opacity = "1";
+  }
+
+  window.addEventListener("pointermove", event => {
+    if (event.pointerType !== "mouse") return;
+
+    document.body.classList.add("has-pointer");
+
+    x = event.clientX;
+    y = event.clientY;
+
+    if (!frame) {
+      frame = requestAnimationFrame(draw);
+    }
+  });
+
+  document.addEventListener("mouseleave", () => {
+    label.style.opacity = "0";
+  });
+}
 
 
 /* =========================================================
-   PARALLAX
+   INDEX
+
+   Desktop: ingrandimento al passaggio del mouse.
+   Mobile: ingrandimento del progetto al centro.
 ========================================================= */
 
-function animateParallax() {
-    const viewportCenter = window.innerHeight / 2;
-    const mobile = window.innerWidth <= 700;
+function initIndex() {
+  const row = document.querySelector(".projects-row");
 
-    projects.forEach(project => {
-        const motion = project.querySelector(".project-motion");
+  if (!row) return;
 
-        if (!motion) return;
+  const cards = [
+    ...row.querySelectorAll(".project-card")
+  ];
 
-        /*
-        Se il progetto è aperto,
-        nessun parallasse.
-        */
+  const mobile = matchMedia("(max-width: 900px)");
 
-        if (
-            document.body.classList.contains("project-detail-open") &&
-            project.classList.contains("is-open")
-        ) {
-            motion.style.transform = "translate3d(0, 0, 0)";
-            return;
-        }
+  let scrollFrame = 0;
 
-        const speed =
-            mobile && project.dataset.mobileSpeed
-                ? parseFloat(project.dataset.mobileSpeed)
-                : parseFloat(project.dataset.speed) || 0.30;
+  function activate(card) {
+    cards.forEach(item => {
+      item.classList.toggle(
+        "is-active",
+        item === card
+      );
+    });
+  }
 
-        const lag =
-            mobile && project.dataset.mobileLag
-                ? parseFloat(project.dataset.mobileLag)
-                : parseFloat(project.dataset.lag) || 0.12;
+  /*
+  Trova il progetto più vicino al centro
+  della fila visibile.
+  */
 
-        const max =
-            mobile && project.dataset.mobileMax
-                ? parseFloat(project.dataset.mobileMax)
-                : parseFloat(project.dataset.max) || 0.12;
+  function nearest() {
+    scrollFrame = 0;
 
-        const rect = project.getBoundingClientRect();
-        const projectCenter = rect.top + rect.height / 2;
-        const distance = viewportCenter - projectCenter;
-        const maxMovement = window.innerWidth * max;
+    if (!mobile.matches) return;
 
-        let targetY = 0;
+    const bounds = row.getBoundingClientRect();
 
-        /*
-        PARALLASSE MOBILE LOCALE
-        */
+    const center =
+      bounds.left + row.clientWidth / 2;
 
-        const localMobileParallax =
-            mobile &&
-            project.dataset.mobileLocal === "true";
+    let best = null;
+    let distance = Infinity;
 
-        if (localMobileParallax) {
-            const projectIsEntering =
-                rect.top < window.innerHeight * 0.70 &&
-                rect.bottom > 0;
+    cards.forEach(card => {
+      const r = card.getBoundingClientRect();
 
-            if (
-                !project.mobileParallaxStarted &&
-                projectIsEntering
-            ) {
-                project.mobileParallaxStarted = true;
-                project.mobileStartScroll = window.scrollY;
-                project.parallaxY = 0;
-            }
+      const d = Math.abs(
+        r.left + r.width / 2 - center
+      );
 
-            if (!project.mobileParallaxStarted) {
-                targetY = 0;
-            } else {
-                const localScroll =
-                    window.scrollY - project.mobileStartScroll;
+      if (d < distance) {
+        distance = d;
+        best = card;
+      }
+    });
 
-                targetY = localScroll * speed;
-            }
-        } else {
-            /*
-            PARALLASSE NORMALE
-            */
+    activate(best);
+  }
 
-            targetY = distance * speed;
-        }
+  function centerCard(card) {
+    const a = card.getBoundingClientRect();
+    const b = row.getBoundingClientRect();
 
-        /*
-        LIMITE DEL MOVIMENTO
-        */
+    row.scrollLeft +=
+      a.left +
+      a.width / 2 -
+      (b.left + row.clientWidth / 2);
 
-        targetY = Math.max(
-            -maxMovement,
-            Math.min(maxMovement, targetY)
+    activate(card);
+  }
+
+  /*
+  Tornando da un progetto, su mobile
+  viene recuperata l'ultima copertina aperta.
+  */
+
+  function restore() {
+    if (!mobile.matches) {
+      activate(null);
+      return;
+    }
+
+    let saved;
+
+    try {
+      saved = sessionStorage.getItem(
+        "portfolio-project"
+      );
+    } catch (_) {}
+
+    const card =
+      cards.find(item => {
+        return item.dataset.project === saved;
+      }) || cards[0];
+
+    centerCard(card);
+  }
+
+  cards.forEach(card => {
+
+    card.addEventListener("pointerenter", event => {
+      if (
+        !mobile.matches &&
+        event.pointerType === "mouse"
+      ) {
+        activate(card);
+      }
+    });
+
+    card.addEventListener("pointerleave", () => {
+      if (
+        !mobile.matches &&
+        document.activeElement !== card
+      ) {
+        activate(null);
+      }
+    });
+
+    card.addEventListener("focus", () => {
+      if (mobile.matches) {
+        centerCard(card);
+      } else {
+        activate(card);
+      }
+    });
+
+    card.addEventListener("blur", () => {
+      if (!mobile.matches) {
+        activate(null);
+      }
+    });
+
+    card.addEventListener("click", () => {
+      try {
+        sessionStorage.setItem(
+          "portfolio-project",
+          card.dataset.project
         );
-
-        /*
-        ELASTICITÀ / INERZIA
-        */
-
-        project.parallaxY +=
-            (targetY - project.parallaxY) * lag;
-
-        /*
-        APPLICAZIONE DEL MOVIMENTO
-        */
-
-        motion.style.transform =
-            `translate3d(0, ${project.parallaxY}px, 0)`;
+      } catch (_) {}
     });
 
-    requestAnimationFrame(animateParallax);
-}
+  });
 
-/*
-Il ciclo parte soltanto nelle pagine
-che contengono progetti.
-*/
+  row.addEventListener(
+    "scroll",
+    () => {
+      if (!scrollFrame) {
+        scrollFrame = requestAnimationFrame(nearest);
+      }
+    },
+    { passive: true }
+  );
 
-if (projects.length > 0) {
-    animateParallax();
-}
+  mobile.addEventListener("change", () => {
+    requestAnimationFrame(restore);
+  });
 
-
-/* =========================================================
-   PROJECTS — CAROSELLO FOTO + VIDEO
-   CAMBIO SECCO
-========================================================= */
-
-const carousels = document.querySelectorAll(
-    ".project-visual[data-media]"
-);
-
-carousels.forEach((carousel, carouselIndex) => {
-    /*
-    LETTURA DEI FILE
-    */
-
-    const mediaFiles = carousel.dataset.media
-        .split("|")
-        .map(file => file.trim())
-        .filter(Boolean);
-
-    if (mediaFiles.length === 0) {
-        return;
+  window.addEventListener("resize", () => {
+    if (mobile.matches && !scrollFrame) {
+      scrollFrame = requestAnimationFrame(nearest);
     }
+  });
 
-    /*
-    DURATA DELLE IMMAGINI
-    */
+  window.addEventListener("pageshow", () => {
+    requestAnimationFrame(restore);
+  });
 
-    const imageDuration =
-        parseInt(carousel.dataset.duration, 10) || 3000;
-
-    /*
-    RICONOSCIMENTO DEI VIDEO
-    */
-
-    function isVideo(src) {
-        return /\.(mp4|webm|ogg|mov)$/i.test(src);
-    }
-
-    /*
-    CREAZIONE DEGLI ELEMENTI
-    */
-
-    const mediaElements = mediaFiles.map((src, index) => {
-        let element;
-
-        if (isVideo(src)) {
-            element = document.createElement("video");
-
-            element.src = src;
-            element.muted = true;
-            element.playsInline = true;
-            element.preload = "auto";
-            element.loop = false;
-        } else {
-            element = document.createElement("img");
-
-            element.src = src;
-            element.alt = "";
-        }
-
-        if (index === 0) {
-            element.classList.add("is-active");
-        }
-
-        carousel.appendChild(element);
-
-        return element;
-    });
-
-    /*
-    STATO DEL CAROSELLO
-    */
-
-    let currentIndex = 0;
-    let imageTimer = null;
-    let startTimer = null;
-    let paused = false;
-
-    /*
-    CANCELLA I TIMER
-    */
-
-    function clearCarouselTimers() {
-        if (imageTimer) {
-            clearTimeout(imageTimer);
-            imageTimer = null;
-        }
-
-        if (startTimer) {
-            clearTimeout(startTimer);
-            startTimer = null;
-        }
-    }
-
-    /*
-    DISATTIVA TUTTI GLI ELEMENTI
-    */
-
-    function deactivateAll() {
-        mediaElements.forEach(element => {
-            element.classList.remove("is-active");
-
-            if (element.tagName === "VIDEO") {
-                element.pause();
-                element.onended = null;
-
-                try {
-                    element.currentTime = 0;
-                } catch (error) {
-                    /*
-                    Safari può rifiutare currentTime
-                    se il video non è ancora pronto.
-                    */
-                }
-            }
-        });
-    }
-
-    /*
-    MOSTRA UN ELEMENTO
-    */
-
-    function showMedia(index) {
-        if (paused) return;
-
-        clearTimeout(imageTimer);
-        deactivateAll();
-
-        const element = mediaElements[index];
-
-        if (!element) return;
-
-        element.classList.add("is-active");
-
-        if (element.tagName === "VIDEO") {
-            try {
-                element.currentTime = 0;
-            } catch (error) {
-                // Il video potrebbe non essere ancora pronto.
-            }
-
-            const playPromise = element.play();
-
-            if (playPromise !== undefined) {
-                playPromise.catch(() => {});
-            }
-
-            element.onended = nextMedia;
-        } else {
-            imageTimer = setTimeout(
-                nextMedia,
-                imageDuration
-            );
-        }
-    }
-
-    /*
-    PASSA ALL'ELEMENTO SUCCESSIVO
-    */
-
-    function nextMedia() {
-        if (paused) return;
-
-        currentIndex =
-            (currentIndex + 1) % mediaElements.length;
-
-        showMedia(currentIndex);
-    }
-
-    /*
-    METTE IN PAUSA IL CAROSELLO
-    */
-
-    function pauseHomepageCarousel() {
-        paused = true;
-        clearCarouselTimers();
-
-        mediaElements.forEach(element => {
-            if (element.tagName === "VIDEO") {
-                element.pause();
-                element.onended = null;
-            }
-        });
-    }
-
-    /*
-    RIPRENDE IL CAROSELLO
-    */
-
-    function resumeHomepageCarousel() {
-        paused = false;
-        showMedia(currentIndex);
-    }
-
-    /*
-    Comandi utilizzati dalla modalità
-    dettaglio del progetto.
-    */
-
-    carousel.homeCarousel = {
-        pause: pauseHomepageCarousel,
-        resume: resumeHomepageCarousel
-    };
-
-    /*
-    AVVIO SFALSATO DEI CAROSELLI
-    */
-
-    const startDelay = carouselIndex * 450;
-
-    startTimer = setTimeout(() => {
-        showMedia(0);
-    }, startDelay);
-});
-
-
-/* =========================================================
-   HEADER — SOVRAPPOSIZIONE PARZIALE
-========================================================= */
-
-const headerLinks = document.querySelectorAll(".header a");
-
-const projectVisuals = document.querySelectorAll(
-    ".project-visual"
-);
-
-const projectTexts = document.querySelectorAll(
-    ".project-info, .project-detail"
-);
-
-
-/* =========================================================
-   PREPARAZIONE DELLE COPIE DELL'HEADER
-========================================================= */
-
-headerLinks.forEach(link => {
-    link.dataset.originalText = link.textContent.trim();
-    link.overlapSlices = [];
-});
-
-
-/* =========================================================
-   RETTANGOLI EFFETTIVI DEL TESTO
-========================================================= */
-
-function getTextRects(element) {
-    const rects = [];
-
-    /*
-    Gli elementi con display:none
-    non hanno rettangoli visibili.
-    */
-
-    if (!element.getClientRects().length) {
-        return rects;
-    }
-
-    const range = document.createRange();
-
-    range.selectNodeContents(element);
-
-    const clientRects = range.getClientRects();
-
-    for (const rect of clientRects) {
-        if (rect.width > 0 && rect.height > 0) {
-            rects.push(rect);
-        }
-    }
-
-    return rects;
+  requestAnimationFrame(restore);
 }
 
 
 /* =========================================================
-   INTERSEZIONE TRA RETTANGOLI
+   PAGINA PROGETTO
+
+   Crea solo immagini e video del progetto selezionato.
 ========================================================= */
 
-function getIntersection(a, b) {
-    const left = Math.max(a.left, b.left);
-    const right = Math.min(a.right, b.right);
-    const top = Math.max(a.top, b.top);
-    const bottom = Math.min(a.bottom, b.bottom);
+function initProject() {
+  const id = new URLSearchParams(
+    location.search
+  ).get("id");
 
-    if (right <= left || bottom <= top) {
-        return null;
-    }
+  if (
+    !Object.prototype.hasOwnProperty.call(
+      PROJECTS,
+      id
+    )
+  ) {
+    document.querySelector(".project-main").textContent =
+      "Project not found.";
 
-    return {
-        left,
-        right,
-        top,
-        bottom
-    };
-}
+    return;
+  }
 
+  const project = PROJECTS[id];
 
-/* =========================================================
-   CREA / RECUPERA UNA COPIA DEL TESTO HEADER
-========================================================= */
+  document.title =
+    `${project.title} — Alice Miyake`;
 
-function getSlice(link, index) {
-    if (link.overlapSlices[index]) {
-        return link.overlapSlices[index];
-    }
+  document.querySelector("#project-title").textContent =
+    `[ ${project.title} ]`;
 
-    const slice = document.createElement("span");
+  document.querySelector(".detail-year").textContent =
+    project.year;
 
-    slice.className = "header-overlap-slice";
-    slice.textContent = link.dataset.originalText;
+  document.querySelector(".detail-field").textContent =
+    `Field: ${project.field}`;
 
-    link.appendChild(slice);
-    link.overlapSlices.push(slice);
+  /*
+  DESCRIZIONE
+  */
 
-    return slice;
-}
+  const description = document.querySelector(
+    ".detail-description"
+  );
 
+  project.description.forEach(text => {
+    const p = document.createElement("p");
 
-/* =========================================================
-   AGGIORNA LE SOVRAPPOSIZIONI DELL'HEADER
-========================================================= */
+    p.textContent = text;
+    description.append(p);
+  });
 
-function updateHeaderOverlap() {
-    const obstacleRects = [];
+  /*
+  CREDITI E LINK
+  */
 
-    /*
-    IMMAGINI E VIDEO
-    */
+  const extra = document.querySelector(
+    ".detail-extra"
+  );
 
-    projectVisuals.forEach(element => {
-        const rect = element.getBoundingClientRect();
+  const credits = document.createElement("p");
 
-        if (rect.width > 0 && rect.height > 0) {
-            obstacleRects.push(rect);
-        }
-    });
+  credits.textContent = project.credits;
+  extra.append(credits);
 
-    /*
-    TESTI
-    */
+  if (project.website) {
+    const link = document.createElement("a");
 
-    projectTexts.forEach(element => {
-        const textRects = getTextRects(element);
+    link.href = project.website;
 
-        textRects.forEach(rect => {
-            obstacleRects.push(rect);
-        });
-    });
+    link.textContent =
+      new URL(project.website).hostname;
 
-    /*
-    LINK DELL'HEADER
-    */
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
 
-    headerLinks.forEach(link => {
-        const linkRect = link.getBoundingClientRect();
+    extra.append(link);
+  }
 
-        let sliceIndex = 0;
+  /*
+  CAROSELLO
+  */
 
-        obstacleRects.forEach(obstacle => {
-            const intersection = getIntersection(
-                linkRect,
-                obstacle
-            );
+  const gallery = document.querySelector(
+    ".project-gallery"
+  );
 
-            if (!intersection) {
-                return;
-            }
+  const track = gallery.querySelector(
+    ".carousel-track"
+  );
 
-            const slice = getSlice(link, sliceIndex);
+  const sequence = track.querySelector(
+    ".carousel-sequence"
+  );
 
-            slice.style.display = "block";
+  const toggle = document.querySelector(
+    ".carousel-toggle"
+  );
 
-            const top = intersection.top - linkRect.top;
-            const left = intersection.left - linkRect.left;
-            const right = linkRect.right - intersection.right;
-            const bottom = linkRect.bottom - intersection.bottom;
+  const reduced = matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  );
 
-            slice.style.clipPath =
-                `inset(${top}px ${right}px ${bottom}px ${left}px)`;
+  let playing = !reduced.matches;
+  let pending = 0;
 
-            sliceIndex++;
-        });
+  function applyPlayback() {
+    const run = playing && !document.hidden;
 
-        /*
-        Nasconde le copie non utilizzate.
-        */
+    track.style.animationPlayState =
+      run ? "running" : "paused";
 
-        for (
-            let i = sliceIndex;
-            i < link.overlapSlices.length;
-            i++
-        ) {
-            link.overlapSlices[i].style.display = "none";
-        }
-    });
+    toggle.textContent =
+      playing ? "PAUSE" : "PLAY";
 
-    requestAnimationFrame(updateHeaderOverlap);
-}
-
-if (headerLinks.length > 0) {
-    updateHeaderOverlap();
-}
-
-
-/* =========================================================
-   MODALITÀ DETTAGLIO PROGETTO
-========================================================= */
-
-const projectInfos = document.querySelectorAll(".project-info");
-
-const portfolioLogo = document.querySelector(".header .logo");
-
-let openedProject = null;
-let previousScrollPosition = 0;
-
-
-/* =========================================================
-   IMPOSTAZIONI CAROSELLO DEL PROGETTO APERTO
-========================================================= */
-
-/*
-Velocità in pixel al secondo:
-
-80  = lento
-120 = medio
-180 = veloce
-240 = molto veloce
-300 = molto veloce / energico
-*/
-
-const detailCarouselSpeed = 180;
-
-let detailCarouselAnimation = null;
-let detailCarouselTrack = null;
-
-
-/* =========================================================
-   AVVIA IL CAROSELLO AUTOMATICO DEL PROGETTO APERTO
-========================================================= */
-
-function startDetailCarousel(track) {
-    if (!track) return;
-
-    /*
-    Ferma un eventuale carosello precedente.
-    */
-
-    if (
-        detailCarouselAnimation &&
-        detailCarouselTrack
-    ) {
-        stopDetailCarousel(detailCarouselTrack);
-    }
-
-    detailCarouselTrack = track;
-
-    /*
-    METTE IN PAUSA IL CAROSELLO DELL'ELENCO PROGETTI
-    */
-
-    if (track.homeCarousel) {
-        track.homeCarousel.pause();
-    }
-
-    /*
-    RIMUOVE UN'EVENTUALE VECCHIA STRISCIA
-    */
-
-    const previousStrip = track.querySelector(
-        ".detail-carousel-strip"
+    toggle.setAttribute(
+      "aria-label",
+      playing
+        ? "Pause project carousel"
+        : "Play project carousel"
     );
 
-    if (previousStrip) {
-        previousStrip.remove();
-    }
+    gallery.querySelectorAll("video").forEach(video => {
+      if (run) {
+        const result = video.play();
 
-    /*
-    RECUPERA I MEDIA ORIGINALI
-    */
-
-    const originalMedia = Array.from(
-        track.querySelectorAll(":scope > img, :scope > video")
-    );
-
-    if (originalMedia.length === 0) {
-        return;
-    }
-
-    /*
-    CREA LA STRISCIA
-    */
-
-    const strip = document.createElement("div");
-
-    strip.className = "detail-carousel-strip";
-
-    originalMedia.forEach(element => {
-        element.classList.remove("is-active");
-        strip.appendChild(element);
-    });
-
-    track.appendChild(strip);
-
-    /*
-    PREPARA I VIDEO ORIGINALI
-    */
-
-    originalMedia.forEach(element => {
-        if (element.tagName === "VIDEO") {
-            element.muted = true;
-            element.playsInline = true;
-            element.loop = true;
-
-            const playPromise = element.play();
-
-            if (playPromise !== undefined) {
-                playPromise.catch(() => {});
-            }
+        if (result) {
+          result.catch(() => {});
         }
+      } else {
+        video.pause();
+      }
+    });
+  }
+
+  function rebuild() {
+    pending = 0;
+
+    /*
+    Elimina le copie precedenti.
+    */
+
+    track.querySelectorAll("[data-clone]").forEach(clone => {
+      clone.querySelectorAll("video").forEach(video => {
+        video.pause();
+      });
+
+      clone.remove();
     });
 
     /*
-    Aspetta due frame per applicare il CSS
-    e calcolare le larghezze reali.
+    Una sola immagine rimane statica.
     */
 
-    requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-            /*
-            LARGHEZZA DELLA SEQUENZA ORIGINALE
-            */
-
-            const originalWidth = originalMedia.reduce(
-                (total, element) => {
-                    return (
-                        total +
-                        element.getBoundingClientRect().width
-                    );
-                },
-                0
-            );
-
-            if (originalWidth <= 0) {
-                console.warn("Carousel: media width is 0.");
-                return;
-            }
-
-            /*
-            DUPLICA I MEDIA PER IL LOOP CONTINUO
-            */
-
-            let clonePasses = 0;
-
-            do {
-                originalMedia.forEach(element => {
-                    const clone = element.cloneNode(true);
-
-                    clone.classList.add("carousel-clone");
-                    clone.classList.remove("is-active");
-
-                    if (clone.tagName === "VIDEO") {
-                        clone.muted = true;
-                        clone.playsInline = true;
-                        clone.loop = true;
-                        clone.autoplay = true;
-                    }
-
-                    strip.appendChild(clone);
-                });
-
-                clonePasses++;
-            } while (
-                strip.scrollWidth <
-                    track.clientWidth + originalWidth &&
-                clonePasses < 6
-            );
-
-            /*
-            AVVIA I VIDEO DUPLICATI
-            */
-
-            strip
-                .querySelectorAll("video.carousel-clone")
-                .forEach(video => {
-                    const playPromise = video.play();
-
-                    if (playPromise !== undefined) {
-                        playPromise.catch(() => {});
-                    }
-                });
-
-            /*
-            VALORI DELL'ANIMAZIONE
-            */
-
-            let offset = 0;
-            let previousTime = null;
-
-            /*
-            CICLO DI ANIMAZIONE
-            */
-
-            function animateDetailCarousel(time) {
-                const project = track.closest(".project");
-
-                /*
-                Interrompe l'animazione quando
-                il progetto è stato chiuso.
-                */
-
-                if (
-                    !project ||
-                    !project.classList.contains("is-open")
-                ) {
-                    detailCarouselAnimation = null;
-                    return;
-                }
-
-                if (previousTime === null) {
-                    previousTime = time;
-                }
-
-                const deltaTime = Math.min(
-                    (time - previousTime) / 1000,
-                    0.033
-                );
-
-                previousTime = time;
-
-                /*
-                Movimento basato sul tempo.
-                */
-
-                offset += detailCarouselSpeed * deltaTime;
-
-                /*
-                Loop continuo senza reset visibile.
-                */
-
-                offset = offset % originalWidth;
-
-                strip.style.transform =
-                    `translate3d(${-offset}px, 0, 0)`;
-
-                detailCarouselAnimation = requestAnimationFrame(
-                    animateDetailCarousel
-                );
-            }
-
-            detailCarouselAnimation = requestAnimationFrame(
-                animateDetailCarousel
-            );
-        });
-    });
-}
-
-
-/* =========================================================
-   FERMA IL CAROSELLO DEL PROGETTO APERTO
-========================================================= */
-
-function stopDetailCarousel(track) {
-    if (detailCarouselAnimation) {
-        cancelAnimationFrame(detailCarouselAnimation);
-        detailCarouselAnimation = null;
+    if (project.media.length < 2) {
+      gallery.classList.add("is-single");
+      return;
     }
 
-    if (!track) {
-        detailCarouselTrack = null;
-        return;
-    }
+    const width =
+      sequence.getBoundingClientRect().width;
 
-    const strip = track.querySelector(".detail-carousel-strip");
-
-    if (strip) {
-        /*
-        METTE IN PAUSA TUTTI I VIDEO
-        */
-
-        strip.querySelectorAll("video").forEach(video => {
-            video.pause();
-        });
-
-        /*
-        RECUPERA SOLTANTO GLI ORIGINALI
-        */
-
-        const originals = Array.from(
-            strip.querySelectorAll(
-                "img:not(.carousel-clone), video:not(.carousel-clone)"
-            )
-        );
-
-        /*
-        Riporta gli originali nel contenitore iniziale.
-        */
-
-        originals.forEach(element => {
-            if (element.tagName === "VIDEO") {
-                element.loop = false;
-
-                try {
-                    element.currentTime = 0;
-                } catch (error) {
-                    // Il video potrebbe non essere ancora pronto.
-                }
-            }
-
-            track.appendChild(element);
-        });
-
-        /*
-        Rimuove la striscia e tutti i cloni.
-        */
-
-        strip.remove();
-    }
-
-    track.scrollLeft = 0;
-    detailCarouselTrack = null;
-}
-
-
-/* =========================================================
-   APRI PROGETTO
-========================================================= */
-
-function openProject(project) {
-    if (!project) return;
-
-    if (openedProject === project) {
-        return;
-    }
-
-    previousScrollPosition = window.scrollY;
-
-    const visual = project.querySelector(".project-visual");
-
-    if (!visual) return;
+    if (width <= 0) return;
 
     /*
-    SALVA L'ALTEZZA ORIGINALE
+    16 corrisponde al gap impostato nel CSS.
     */
 
-    const visualHeight = visual.getBoundingClientRect().height;
+    const distance = width + 16;
 
-    project.style.setProperty(
-        "--detail-visual-height",
-        `${visualHeight}px`
+    const count = Math.min(
+      20,
+      Math.ceil(gallery.clientWidth / distance) + 1
     );
 
     /*
-    ATTIVA LA MODALITÀ DETTAGLIO
+    Copie necessarie per il movimento continuo.
     */
 
-    document.body.classList.add("project-detail-open");
-    project.classList.add("is-open");
+    for (let i = 0; i < count; i++) {
+      const clone = sequence.cloneNode(true);
 
-    openedProject = project;
+      clone.dataset.clone = "true";
+      clone.setAttribute("aria-hidden", "true");
 
-    /*
-    ACCESSIBILITÀ
-    */
+      clone.querySelectorAll("video").forEach(video => {
+        video.muted = true;
+        video.playsInline = true;
+        video.loop = true;
+      });
 
-    const detail = project.querySelector(".project-detail");
-
-    if (detail) {
-        detail.setAttribute("aria-hidden", "false");
+      track.append(clone);
     }
 
+    track.classList.remove("is-animated");
+
+    track.style.setProperty(
+      "--loop-width",
+      `${distance}px`
+    );
+
     /*
-    AZZERA IL PARALLASSE
+    Velocità: 180 pixel al secondo.
+    Aumenta 180 per accelerare il carosello.
     */
 
-    project.parallaxY = 0;
+    track.style.setProperty(
+      "--loop-duration",
+      `${distance / 180}s`
+    );
 
-    const motion = project.querySelector(".project-motion");
+    void track.offsetWidth;
 
-    if (motion) {
-        motion.style.transform = "translate3d(0, 0, 0)";
+    track.classList.add("is-animated");
+    gallery.classList.add("is-looping");
+
+    toggle.hidden = false;
+
+    applyPlayback();
+  }
+
+  function scheduleRebuild() {
+    if (!pending) {
+      pending = requestAnimationFrame(rebuild);
+    }
+  }
+
+  /*
+  CREAZIONE DEI MEDIA ORIGINALI
+  */
+
+  project.media.forEach((src, index) => {
+    const video =
+      /\.(mp4|webm|ogg|mov)(?:[?#]|$)/i.test(src);
+
+    const element = document.createElement(
+      video ? "video" : "img"
+    );
+
+    element.className = "carousel-media";
+
+    if (video) {
+      element.muted = true;
+      element.playsInline = true;
+      element.loop = true;
+      element.preload = "metadata";
+
+      element.addEventListener(
+        "loadedmetadata",
+        scheduleRebuild
+      );
+    } else {
+      element.alt =
+        `${project.title} — ${index + 1}`;
+
+      element.decoding = "async";
+
+      element.addEventListener(
+        "load",
+        scheduleRebuild
+      );
     }
 
-    /*
-    TORNA IN CIMA ALLA PAGINA
-    */
+    element.addEventListener(
+      "error",
+      scheduleRebuild
+    );
 
-    window.scrollTo({
-        top: 0,
-        behavior: "smooth"
-    });
+    element.src = src;
 
-    /*
-    AVVIA IL CAROSELLO ORIZZONTALE
-    */
+    sequence.append(element);
+  });
 
-    requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-            startDetailCarousel(visual);
-        });
-    });
+  /*
+  PAUSA / RIPRODUZIONE
+  */
+
+  toggle.addEventListener("click", () => {
+    playing = !playing;
+    applyPlayback();
+  });
+
+  reduced.addEventListener("change", () => {
+    playing = !reduced.matches;
+    applyPlayback();
+  });
+
+  document.addEventListener(
+    "visibilitychange",
+    applyPlayback
+  );
+
+  window.addEventListener(
+    "pageshow",
+    applyPlayback
+  );
+
+  window.addEventListener(
+    "resize",
+    scheduleRebuild
+  );
+
+  /*
+  ESC RIPORTA ALL'INDEX
+  */
+
+  window.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      location.href = "index.html";
+    }
+  });
+
+  scheduleRebuild();
 }
 
 
 /* =========================================================
-   CHIUDI PROGETTO
+   AVVIO DELLA SOLA PAGINA CORRENTE
 ========================================================= */
 
-function closeProject() {
-    if (!openedProject) return;
+const page = document.body.dataset.page;
 
-    const oldProject = openedProject;
-
-    const visual = oldProject.querySelector(".project-visual");
-
-    /*
-    FERMA IL CAROSELLO
-    */
-
-    stopDetailCarousel(visual);
-
-    /*
-    NASCONDE I DETTAGLI
-    */
-
-    const detail = oldProject.querySelector(".project-detail");
-
-    if (detail) {
-        detail.setAttribute("aria-hidden", "true");
-    }
-
-    /*
-    RIPRISTINA L'ELENCO DEI PROGETTI
-    */
-
-    oldProject.classList.remove("is-open");
-    document.body.classList.remove("project-detail-open");
-
-    oldProject.style.removeProperty("--detail-visual-height");
-
-    openedProject = null;
-
-    /*
-    RIPRISTINA LA POSIZIONE DI SCORRIMENTO
-    */
-
-    requestAnimationFrame(() => {
-        window.scrollTo({
-            top: previousScrollPosition,
-            behavior: "auto"
-        });
-
-        if (visual && visual.homeCarousel) {
-            visual.homeCarousel.resume();
-        }
-    });
+if (page === "home") {
+  initLanding();
 }
 
-
-/* =========================================================
-   CLICK SULLE INFORMAZIONI DEL PROGETTO
-========================================================= */
-
-projectInfos.forEach(info => {
-    info.setAttribute("role", "button");
-    info.setAttribute("tabindex", "0");
-
-    /*
-    MOUSE / TOUCH
-    */
-
-    info.addEventListener("click", () => {
-        const project = info.closest(".project");
-        openProject(project);
-    });
-
-    /*
-    TASTIERA
-    */
-
-    info.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-
-            const project = info.closest(".project");
-            openProject(project);
-        }
-    });
-});
-
-
-/* =========================================================
-   LOGO = CHIUDI PROGETTO
-========================================================= */
-
-if (portfolioLogo) {
-    portfolioLogo.addEventListener("click", event => {
-        if (
-            document.body.classList.contains("project-detail-open")
-        ) {
-            event.preventDefault();
-            closeProject();
-        }
-    });
+if (page === "index") {
+  initIndex();
 }
 
-
-/* =========================================================
-   ESC = CHIUDI PROGETTO
-========================================================= */
-
-window.addEventListener("keydown", event => {
-    if (event.key === "Escape" && openedProject) {
-        closeProject();
-    }
-});
-
-
-/* =========================================================
-   LANDING PAGE — HOME.HTML
-
-   Scorrendo normalmente:
-   - la maschera bianca sale;
-   - la fotografia rimane ferma;
-   - i link rimangono fermi e cliccabili.
-
-   Scorrendo indietro, la maschera ritorna.
-========================================================= */
-
-(() => {
-    const section = document.querySelector(".landing-scroll");
-    const scene = document.querySelector(".landing-scene");
-    const mask = document.querySelector(".landing-mask");
-
-    /*
-    Questo blocco si attiva soltanto
-    nella pagina che contiene la landing.
-    */
-
-    if (!section || !scene || !mask) {
-        return;
-    }
-
-    const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    );
-
-    let framePending = false;
-
-    /*
-    Ogni apertura della landing parte
-    con la maschera completa.
-    */
-
-    if ("scrollRestoration" in history) {
-        history.scrollRestoration = "manual";
-    }
-
-    /*
-    AGGIORNA LA POSIZIONE DELLA MASCHERA
-    */
-
-    function update() {
-        framePending = false;
-
-        const distance =
-            section.offsetHeight - scene.offsetHeight;
-
-        const progress =
-            distance > 0
-                ? Math.min(
-                    1,
-                    Math.max(
-                        0,
-                        -section.getBoundingClientRect().top / distance
-                    )
-                )
-                : 0;
-
-        /*
-        Con la preferenza "movimento ridotto",
-        la maschera sfuma invece di spostarsi.
-        */
-
-        mask.style.transform = reducedMotion.matches
-            ? "none"
-            : `translate3d(0, ${-progress * 100}%, 0)`;
-
-        mask.style.opacity = reducedMotion.matches
-            ? String(1 - progress)
-            : "1";
-    }
-
-    /*
-    LIMITA GLI AGGIORNAMENTI A UNO PER FRAME
-    */
-
-    function requestUpdate() {
-        if (framePending) return;
-
-        framePending = true;
-        requestAnimationFrame(update);
-    }
-
-    /*
-    SCORRIMENTO
-    */
-
-    window.addEventListener(
-        "scroll",
-        requestUpdate,
-        { passive: true }
-    );
-
-    /*
-    RIDIMENSIONAMENTO DELLA FINESTRA
-    */
-
-    window.addEventListener(
-        "resize",
-        requestUpdate,
-        { passive: true }
-    );
-
-    /*
-    CAMBIO DELLA PREFERENZA DI MOVIMENTO
-    */
-
-    reducedMotion.addEventListener(
-        "change",
-        requestUpdate
-    );
-
-    /*
-    APERTURA / RITORNO ALLA LANDING
-    */
-
-    window.addEventListener("pageshow", () => {
-        window.scrollTo(0, 0);
-        requestUpdate();
-    });
-
-    /*
-    STATO INIZIALE
-    */
-
-    update();
-})();
+if (page === "project") {
+  initProject();
+}
